@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiblee app preview</title>
+<style>
+:root{
+  --bg:linear-gradient(180deg,#1E2025 0%,#0B0C0F 100%);
+  --card:linear-gradient(160deg,#31343B 0%,#202227 100%);
+  --deep:linear-gradient(160deg,#191B1F 0%,#0E0F12 100%);
+  --blue:linear-gradient(135deg,#B3C4DB 0%,#7C93B4 50%,#5E779B 100%);
+  --orange:linear-gradient(135deg,#FFFFFF 0%,#D9DBDF 55%,#A6A9B0 100%);
+  --white:linear-gradient(180deg,#FFFFFF 0%,#D9DADD 100%);
+  --ink:#0B0D11;--txt:#F5F5F3;--mute:#A6A9B0;--bluet:#B3C4DB;--ort:#F5F5F3;--dim:#3A3D45;
+  --sh:0 10px 24px rgba(0,0,0,.35);
+  --mono:ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050506;color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0;text-align:inherit}
+input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B3C4DB;outline-offset:3px}
+#phone{position:relative;width:min(100vw,420px);height:min(100dvh,880px);background:var(--bg);overflow:hidden}
+@media (min-width:460px) and (min-height:900px){#phone{border-radius:44px;box-shadow:0 0 0 10px #17181C,0 30px 80px rgba(0,0,0,.6)}}
+#screen{position:absolute;inset:0;display:flex;flex-direction:column;gap:20px;padding:28px 24px 26px}
+#screen.scroll{overflow-y:auto;gap:14px}
+#screen.scroll>*{flex:none}
+#screen.sheet{padding:0}
+/* ---------- text and controls ---------- */
+.kick{font:700 11px var(--mono);letter-spacing:1.4px;color:var(--mute);text-transform:uppercase}
+h1{margin:0;font-size:34px;line-height:1.07;font-weight:900;letter-spacing:-1px}
+.sub{font-size:16px;line-height:1.45;color:var(--mute)}
+.sp{flex:1;min-height:0}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;flex:none;border-radius:999px;background:var(--blue);color:var(--ink);font-weight:800;font-size:17px;box-shadow:var(--sh);width:100%;transition:transform .15s}
+.cta:active,.opt:active,.step:active{transform:scale(.97)}
+.cta.orange{background:var(--orange)}
+.cta.gray{background:var(--card);color:var(--txt)}
+.cta[disabled]{background:var(--card);color:var(--mute);cursor:default}
+.ghost{display:flex;align-items:center;justify-content:center;min-height:44px;flex:none;color:var(--mute);font-size:15px;font-weight:600;width:100%}
+.circ{width:44px;height:44px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--dim);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:5px;background:var(--blue);transition:width .5s cubic-bezier(.3,1.3,.5,1)}
+.bar.orange>i{background:var(--orange)}
+.opt{border-radius:18px;background:var(--card);box-shadow:var(--sh);padding:14px 16px;transition:transform .2s;width:100%}
+.opt.on{background:var(--blue);color:var(--ink)}
+.opt.hot{background:var(--orange);color:var(--ink)}
+.opt.white{background:var(--white);color:var(--ink)}
+.step{display:flex;align-items:center;gap:14px;min-height:64px;border-radius:18px;background:var(--card);box-shadow:var(--sh);padding:12px 16px;width:100%;transition:transform .2s}
+.step.done{background:var(--orange);color:var(--ink)}
+.step .dot{width:32px;height:32px;border-radius:50%;background:#4A4D56;color:var(--txt);display:flex;align-items:center;justify-content:center;flex:none}
+.step.done .dot{background:var(--ink)}
+.step .dot svg{opacity:0}.step.done .dot svg{opacity:1}
+.step b{display:block;font-size:16px;font-weight:800;line-height:1.25}
+.step small{display:block;font:700 11px var(--mono);letter-spacing:.8px;opacity:.75;margin-top:4px;text-transform:uppercase}
+.reel{border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:var(--sh);color:var(--ink);background:linear-gradient(160deg,#B3C4DB,#5E779B)}
+.reel.t1{background:linear-gradient(160deg,#8A8E97,#3A3D45)}.reel.t2{background:linear-gradient(160deg,#E4E5E8,#8A8E97)}.reel.t3{background:linear-gradient(160deg,#5A5E68,#25272C)}.reel.t4{background:linear-gradient(160deg,#F5F5F3,#8A8E97)}
+.big{font:900 56px var(--mono);line-height:1;color:var(--ort)}
+.field{background:var(--card);border-radius:16px;padding:16px;font-size:16px;border:0;width:100%}
+.switch{width:58px;height:34px;border-radius:17px;background:var(--dim);position:relative;flex:none}
+.switch.on{background:var(--blue)}
+.switch i{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .25s cubic-bezier(.3,1.6,.5,1)}
+.switch.on i{left:28px}
+.chip{height:44px;padding:0 16px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px}
+.chip.on{background:var(--blue);color:var(--ink)}
+/* ---------- speech bubble ---------- */
+.talk{display:flex;align-items:flex-end;gap:12px;flex:none}
+.slot{flex:none}
+.bub{flex:1;min-width:0;background:var(--card);border-radius:20px 20px 20px 6px;padding:14px 16px;font-size:17px;font-weight:700;line-height:1.3;box-shadow:var(--sh);transform-origin:0 100%;animation:pop .45s .5s cubic-bezier(.3,1.5,.5,1) both}
+.bub.re{animation:pop2 .35s cubic-bezier(.3,1.5,.5,1) both}
+.center .bub{border-radius:20px;text-align:center;transform-origin:50% 0;flex:none}
+/* ---------- entrances ---------- */
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes pop2{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,245,243,.55)}50%{box-shadow:0 0 0 14px rgba(245,245,243,0)}}
+@keyframes ring{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+#screen.enter>*{animation:rise .45s both}
+#screen.enter>*:nth-child(2){animation-delay:.06s}#screen.enter>*:nth-child(3){animation-delay:.12s}#screen.enter>*:nth-child(4){animation-delay:.18s}#screen.enter>*:nth-child(5){animation-delay:.24s}#screen.enter>*:nth-child(6){animation-delay:.3s}#screen.enter>*:nth-child(n+7){animation-delay:.36s}
+#screen.enter>.raw,#screen.sheet.enter>*{animation:none}
+#screen:not(.enter) .bub{animation:none}
+#screen:not(.enter) .bub.re{animation:pop2 .35s cubic-bezier(.3,1.5,.5,1) both}
+.sheetbox{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:14px 24px 30px;display:flex;flex-direction:column;gap:18px}
+#screen.enter .sheetbox{animation:sheet .5s cubic-bezier(.2,.9,.3,1) both}
+.canvas{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background-color:#0E0F12;background-image:radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.3px);background-size:22px 22px}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.node{position:absolute;height:86px;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;background:linear-gradient(160deg,#31343B,#202227);box-shadow:var(--sh);animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
+.node b{font-size:14px;font-weight:800;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.node small{font:600 10px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node.src{background:var(--blue);color:var(--ink)}.node.src small{color:rgba(11,13,17,.7)}
+.node.reeln{background:linear-gradient(160deg,#F5F5F3,#C9CBD0);color:var(--ink)}.node.reeln small{color:rgba(11,13,17,.65)}.node.reeln .kick{color:#3E5878!important}
+.node.stepn.done{background:var(--orange);color:var(--ink)}.node.stepn.done small,.node.stepn.done .kick{color:rgba(11,13,17,.7)}
+.node.lockn,.node.ghostn{background:rgba(32,34,39,.7);outline:2px dashed #4A4D56;outline-offset:-2px;box-shadow:none}
+#screen:not(.enter) .node{animation:none}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:rise .3s both}
+.popbox{gap:14px}
+.grab{width:40px;height:5px;border-radius:3px;background:#4A4D56;align-self:center}
+/* ---------- the mascot: one character that lives above every screen ---------- */
+#quib{position:absolute;left:0;top:0;width:240px;aspect-ratio:298/350;z-index:60;opacity:0;transform:translate(-140px,200px) scale(.4);transform-origin:0 0;will-change:transform,opacity;backface-visibility:hidden;transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .5s ease;cursor:pointer;border-radius:40%}
+#quib .act,#quib .pose,#quib .bob,#quib .arm,#quib .foot,#quib img{position:absolute;inset:0;width:100%;height:100%}
+#quib img{display:block;pointer-events:none;user-select:none}
+#quib{aspect-ratio:1/1}
+#quib .act,#quib .pose,#quib .bob{will-change:transform}
+#quib .bob{animation:bob 3.4s cubic-bezier(.45,0,.55,1) infinite}
+#quib .pose{transition:transform .7s cubic-bezier(.22,1,.36,1)}
+#quib.swap .pose{transform:scale(1.05,.95);transition-duration:.18s;transition-timing-function:ease-out}
+#quib.fly .pose{transform:rotate(var(--lean,10deg)) scale(.97,1.03);transition-duration:.4s;transition-timing-function:cubic-bezier(.3,0,.3,1)}
+#quib img.q{opacity:0;transition:opacity .38s ease-in-out;object-fit:contain}
+#quib.p-wave .q-wave,#quib.p-cheer .q-cheer,#quib.p-think .q-think,#quib.p-point .q-point,#quib.p-proud .q-proud,#quib.p-idle .q-proud,#quib.p-shy .q-shy,#quib.p-sleepy .q-shy{opacity:1}
+#quib.flip img.q{transform:scaleX(-1)}
+#quib.fly img.q{opacity:0}#quib.fly .q-cheer{opacity:1}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-3.5%) rotate(1.2deg)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.03,.97)}50%{transform:translateY(-11%) scale(.98,1.03)}}
+#quib.p-cheer .bob{animation:hop .8s cubic-bezier(.45,0,.55,1) 2, bob 3.4s cubic-bezier(.45,0,.55,1) 1.6s infinite}
+#quib .act{transform-origin:50% 85%}
+#quib .act.m-zoom{animation:mZoom 1.15s cubic-bezier(.22,1,.36,1) both}
+#quib .act.m-drop{animation:mDrop 1.1s linear both}
+#quib .act.m-spin{animation:mSpin 1.05s cubic-bezier(.22,1,.36,1) both}
+#quib .act.m-peekl{animation:mPeekL 1.25s linear both}
+#quib .act.m-peekr{animation:mPeekR 1.25s linear both}
+#quib .act.m-near{animation:mNear 1.4s linear both}
+#quib .act.m-flip{animation:mFlip 1s linear both}
+#quib .act.m-tiny{animation:mTiny 1.2s linear both}
+#quib .act.m-loop{animation:mLoop 1.7s linear both}
+#quib .act.m-hop{animation:mHop .85s linear both}
+#quib .act.m-lookl{animation:mLook 1.8s linear both}
+#quib .act.m-puff{animation:mPuff 1.1s linear both}
+@keyframes mZoom{0%{transform:scale(.2) rotate(-40deg);opacity:0}35%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes mDrop{0%{transform:translateY(-260%) scale(.94,1.08);opacity:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}12%{opacity:1}58%{transform:translateY(0) scale(1.1,.9);animation-timing-function:cubic-bezier(.2,.7,.4,1)}78%{transform:translateY(-7%) scale(.98,1.03);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+@keyframes mSpin{0%{transform:rotate(-180deg) scale(.7);opacity:0}30%{opacity:1}100%{transform:none}}
+@keyframes mPeekL{0%{transform:translateX(-110%) rotate(-22deg);opacity:0;animation-timing-function:cubic-bezier(.22,1,.36,1)}40%{transform:translateX(-26%) rotate(10deg);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}62%{transform:translateX(-24%) rotate(8deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+@keyframes mPeekR{0%{transform:translateX(110%) rotate(22deg);opacity:0;animation-timing-function:cubic-bezier(.22,1,.36,1)}40%{transform:translateX(26%) rotate(-10deg);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}62%{transform:translateX(24%) rotate(-8deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+@keyframes mNear{0%{transform:scale(.5);opacity:0;animation-timing-function:cubic-bezier(.22,1,.36,1)}45%{transform:scale(1.55) translateY(8%);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}65%{transform:scale(1.5) translateY(8%) rotate(-4deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+@keyframes mFlip{0%{transform:scaleX(-1) translateY(-8%);animation-timing-function:cubic-bezier(.45,0,.55,1)}50%{transform:scaleX(.12) translateY(-14%);animation-timing-function:cubic-bezier(.22,1,.36,1)}100%{transform:none}}
+@keyframes mTiny{0%{transform:scale(.25) translateY(-60%);opacity:0;animation-timing-function:cubic-bezier(.22,1,.36,1)}45%{transform:scale(.3) translateY(0);opacity:1;animation-timing-function:cubic-bezier(.34,1.3,.64,1)}100%{transform:none}}
+@keyframes mLoop{0%{transform:none;animation-timing-function:cubic-bezier(.45,0,.55,1)}25%{transform:translate(-24%,-14%) rotate(-10deg) scale(.88);animation-timing-function:cubic-bezier(.45,0,.55,1)}50%{transform:translate(0,-30%) rotate(0) scale(.8);animation-timing-function:cubic-bezier(.45,0,.55,1)}75%{transform:translate(24%,-14%) rotate(10deg) scale(.88);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+@keyframes mHop{0%{transform:none;animation-timing-function:cubic-bezier(.45,0,.55,1)}25%{transform:translateY(2%) scale(1.06,.94);animation-timing-function:cubic-bezier(.2,.8,.4,1)}58%{transform:translateY(-14%) scale(.97,1.04);animation-timing-function:cubic-bezier(.5,0,.8,.5)}84%{transform:translateY(0) scale(1.04,.96);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+@keyframes mLook{0%{transform:none;animation-timing-function:cubic-bezier(.45,0,.55,1)}28%{transform:rotate(-8deg) translateX(-4%);animation-timing-function:cubic-bezier(.45,0,.55,1)}44%{transform:rotate(-8deg) translateX(-4%);animation-timing-function:cubic-bezier(.45,0,.55,1)}72%{transform:rotate(8deg) translateX(4%);animation-timing-function:cubic-bezier(.45,0,.55,1)}86%{transform:rotate(8deg) translateX(4%);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+@keyframes mPuff{0%{transform:none;animation-timing-function:cubic-bezier(.45,0,.55,1)}45%{transform:scale(1.18);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:0}
+.bub.tail,.bub.side{position:relative;max-width:290px;font-weight:600}
+.bub.tail::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;margin-left:-8px;background:#202227;transform:rotate(45deg);border-radius:0 0 4px 0}
+.talk.ask{align-items:center;gap:16px}
+.bub.side{border-radius:18px;transform-origin:0 50%}
+.bub.side::after{content:"";position:absolute;left:-7px;top:50%;width:16px;height:16px;margin-top:-8px;background:#26282E;transform:rotate(45deg);border-radius:0 0 0 4px}
+.talk.right{flex-direction:row-reverse}
+.talk.ask.right .bub.side{transform-origin:100% 50%}.talk.ask.right .bub.side::after{left:auto;right:-7px;border-radius:0 4px 0 0}
+.talk.right .bub{border-radius:20px 20px 6px 20px;transform-origin:100% 100%}
+.talk.top{flex-direction:column;align-items:center;gap:14px}
+.talk.top .bub{flex:none;border-radius:20px;text-align:center;transform-origin:50% 0;max-width:300px}
+/* ---------- motion for the deeper flow ---------- */
+#screen.measure,#screen.measure *{animation:none!important}
+.switch::after{content:"";position:absolute;inset:-6px -2px}
+#quib .shadow{position:absolute;left:24%;right:24%;bottom:-3%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);animation:shadow 3.4s cubic-bezier(.45,0,.55,1) infinite;pointer-events:none}
+#quib.fly .shadow{opacity:0}
+@keyframes shadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.55}}
+#quib .act.m-nod{animation:mNod 1.1s linear both}
+@keyframes mNod{0%{transform:none;animation-timing-function:cubic-bezier(.45,0,.55,1)}35%{transform:translateY(2%) rotate(5deg) scale(1.02,.98);animation-timing-function:cubic-bezier(.45,0,.55,1)}68%{transform:translateY(-1.5%) rotate(-2deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:none}}
+.w{display:inline-block;animation:word .34s cubic-bezier(.3,1.4,.5,1) both}
+#screen:not(.enter) .bub:not(.re) .w{animation:none}
+@keyframes word{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes inF{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+#screen.enter.fwd:not(.sheet)>*:not(.raw){animation-name:inF}
+#screen.enter.bwd:not(.sheet)>*:not(.raw){animation-name:inB}
+#screen.enter .opts>*{animation:optIn .42s cubic-bezier(.3,1.3,.5,1) both}
+#screen.enter .opts>*:nth-child(1){animation-delay:.22s}#screen.enter .opts>*:nth-child(2){animation-delay:.28s}#screen.enter .opts>*:nth-child(3){animation-delay:.34s}#screen.enter .opts>*:nth-child(4){animation-delay:.4s}#screen.enter .opts>*:nth-child(5){animation-delay:.46s}#screen.enter .opts>*:nth-child(6){animation-delay:.52s}
+@keyframes optIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.opts .opt.on{animation:sel .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sel{0%{transform:scale(.95)}60%{transform:scale(1.03)}100%{transform:none}}
+.cta.shine{position:relative;overflow:hidden}
+.cta.shine::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.cta.pulse{animation:pulse 1.9s ease-in-out infinite}
+.tickrow{animation:lit .5s ease-out both;gap:12px}
+@keyframes lit{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tk{width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;animation:tk .4s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes tk{from{opacity:.2;transform:scale(.3)}to{opacity:1;transform:none}}
+.demo{display:flex;flex-direction:column;gap:8px}
+.demo>*{animation:rise .5s both}.demo>*:nth-child(1){animation-delay:.5s}.demo>*:nth-child(2){animation-delay:.95s}.demo>*:nth-child(3){animation-delay:1.25s}.demo>*:nth-child(4){animation-delay:1.7s}.demo>*:nth-child(5){animation-delay:2s}
+#screen:not(.enter) .demo>*{animation:none}
+.dn{border-radius:16px;padding:12px 14px;background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.dn.lt{background:linear-gradient(160deg,#F5F5F3,#C9CBD0);color:var(--ink)}
+.dn b{font-size:15px;font-weight:800;line-height:1.2}
+.darr{align-self:center;color:var(--mute);display:flex}
+.plat{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:#3A3D45;font-size:12px;font-weight:700;animation:plat 2.4s ease-in-out infinite}
+.plat.still{animation:none;background:#4A4D56}
+@keyframes plat{0%,60%,100%{background:#3A3D45;color:var(--txt);transform:none}20%,40%{background:#B3C4DB;color:#0B0D11;transform:translateY(-3px)}}
+.popcard{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-46%);border-radius:30px;padding:74px 22px 22px;background:linear-gradient(180deg,#2E3138,#131417);box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.09);display:flex;flex-direction:column;gap:14px;text-align:center}
+#screen.enter .popcard{animation:popc .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes popc{from{opacity:0;transform:translateY(-30%) scale(.86)}to{opacity:1;transform:translateY(-46%)}}
+.halo{position:absolute;left:50%;top:-86px;width:172px;height:172px;margin-left:-86px;border-radius:50%;background:radial-gradient(closest-side,rgba(179,196,219,.38),transparent);animation:halo 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes halo{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+#screen .canvas:not(.in) .node{animation:none}
+.wr{stroke-dasharray:1;stroke-dashoffset:0}
+.canvas.in .wr{animation:draw .7s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fl{stroke-dasharray:.05 .2;opacity:.75;animation:flow 1.6s linear infinite}
+@keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-.25}}
+#screen .canvas .node.land{animation:land .8s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes land{0%{opacity:0;transform:translateY(-60px) scale(.7)}60%{opacity:1;transform:translateY(6px) scale(1.06,.94)}100%{transform:none}}
+#screen .canvas .node.lockn{animation:lockp 2.4s ease-in-out infinite}
+@keyframes lockp{0%,100%{outline-color:#4A4D56}50%{outline-color:#B3C4DB}}
+#screen .canvas .node.just{animation:sel .4s cubic-bezier(.3,1.6,.5,1)}
+.step.just .dot svg{animation:tk .4s cubic-bezier(.3,1.7,.5,1) both}
+.big.run{animation:beat 1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:none}50%{transform:scale(1.03)}}
+.pip{flex:1;height:8px;border-radius:4px;background:var(--dim)}
+.pip.on{background:var(--orange);animation:pipIn .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pipIn{from{transform:scaleX(.2);opacity:.3}to{transform:none;opacity:1}}
+.sparks{color:var(--bluet);display:flex;align-self:flex-start;animation:spark 1.4s ease-in-out 2 both}
+@keyframes spark{0%,100%{transform:scale(.6) rotate(-12deg);opacity:.3}50%{transform:scale(1.25) rotate(10deg);opacity:1}}
+.dcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.dbar{width:100%;height:54px;border-radius:8px;background:var(--dim);position:relative;overflow:hidden}
+.dbar i{position:absolute;left:0;right:0;bottom:0;border-radius:8px;background:var(--orange);transform-origin:50% 100%;animation:growY .6s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes growY{from{transform:scaleY(0)}to{transform:none}}
+.wall{border-radius:28px;padding:18px;background:linear-gradient(160deg,#3A3D45,#17181C 70%);display:flex;flex-direction:column;align-items:center}
+.wg{border-radius:24px;background:linear-gradient(160deg,#31343B,#17181C);box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.wg.sm{width:164px;height:164px}.wg.md{width:100%;height:164px}
+.wg.lt{background:linear-gradient(160deg,#F5F5F3,#C9CBD0);color:var(--ink)}.wg.lt .kick{color:rgba(11,13,17,.6)}
+.wg>b{font-size:15px;font-weight:800;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.wchk{width:44px;height:44px;border-radius:50%;background:var(--blue);color:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.wchk:active,.wn:active{transform:scale(.93)}
+.wg.lt .wchk{background:var(--ink);color:#fff}
+.wn{flex:1;min-width:0;height:100%;border-radius:14px;padding:9px 8px;background:#26282E;display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;line-height:1.2;overflow:hidden;text-align:left;transition:transform .15s}
+.wn.done{background:linear-gradient(160deg,#F5F5F3,#C9CBD0);color:var(--ink)}.wn.cur{background:var(--blue);color:var(--ink)}
+.kick.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.wlink{width:8px;height:3px;border-radius:2px;background:#8A8E97;flex:none}
+.lockw{border-radius:16px;background:rgba(255,255,255,.16);padding:10px 12px;color:#fff}
+@property --hole{syntax:'<percentage>';inherits:false;initial-value:-16%}
+.load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;overflow:hidden;background:var(--bg);color:var(--txt);width:100%}
+.load .glow{position:absolute;width:150%;aspect-ratio:1;left:-25%;top:6%;background:radial-gradient(closest-side,rgba(124,147,180,.6),rgba(94,119,155,.2) 55%,transparent);animation:ldGlow 3.2s ease-in-out both;pointer-events:none}
+.load .stage{position:relative;width:236px;height:236px;flex:none}
+.load .liq{position:absolute;inset:0;filter:url(#liquid)}
+.load .soft{position:absolute;inset:0;animation:ldSoft 2.5s cubic-bezier(.45,0,.2,1) both}
+.load .sil{position:absolute;inset:0;background:var(--blue);-webkit-mask:url(q-proud.webp) center/contain no-repeat;mask:url(q-proud.webp) center/contain no-repeat}
+.load .real{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:ldReal 2.5s cubic-bezier(.45,0,.2,1) both;user-select:none;pointer-events:none}
+.load .glass{position:absolute;inset:-38px;border-radius:44% 56% 52% 48%/50% 46% 54% 50%;-webkit-backdrop-filter:blur(9px) saturate(170%);backdrop-filter:blur(9px) saturate(170%);background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 45%,rgba(179,196,219,.14));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -22px 34px rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.18),0 30px 60px rgba(0,0,0,.45);overflow:hidden;-webkit-mask:radial-gradient(circle at 50% 52%,transparent var(--hole),#000 calc(var(--hole) + 16%));mask:radial-gradient(circle at 50% 52%,transparent var(--hole),#000 calc(var(--hole) + 16%));animation:ldMorph 2.2s ease-in-out infinite alternate,ldHole 1.5s 1s cubic-bezier(.55,0,.2,1) both,ldIn .7s cubic-bezier(.2,1.2,.4,1) both}
+.load .glass::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);animation:ldSheen 1.5s .25s cubic-bezier(.4,0,.2,1) both}
+.load .wm{font-size:44px;font-weight:900;letter-spacing:-2px;line-height:1;animation:ldWord 1.1s 1.5s cubic-bezier(.2,.8,.2,1) both}
+.load .track{width:120px;height:6px;border-radius:6px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);overflow:hidden;animation:ldWord .6s .3s both}
+.load .track i{display:block;height:100%;border-radius:6px;background:var(--blue);transform-origin:left;animation:ldFill 2.9s .2s cubic-bezier(.5,0,.2,1) both}
+@keyframes ldGlow{0%{opacity:0;transform:scale(.7)}60%{opacity:1}100%{opacity:.75;transform:scale(1)}}
+@keyframes ldSoft{0%{filter:blur(26px);opacity:0;transform:scale(.82)}22%{opacity:1}55%{filter:blur(11px);opacity:1;transform:scale(1)}100%{filter:blur(4px);opacity:0;transform:scale(1)}}
+@keyframes ldReal{0%,48%{filter:blur(22px);opacity:0;transform:scale(.96)}100%{filter:blur(0);opacity:1;transform:scale(1)}}
+@keyframes ldMorph{0%{border-radius:44% 56% 52% 48%/50% 46% 54% 50%;transform:rotate(-3deg)}100%{border-radius:56% 44% 46% 54%/46% 55% 45% 54%;transform:rotate(3deg)}}
+@keyframes ldHole{0%{--hole:-16%}100%{--hole:120%}}
+@keyframes ldIn{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
+@keyframes ldSheen{0%{transform:translateX(-45%)}100%{transform:translateX(45%)}}
+@keyframes ldWord{0%{opacity:0;filter:blur(14px);transform:translateY(10px)}100%{opacity:1;filter:blur(0);transform:none}}
+@keyframes ldFill{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion: reduce){.load .soft,.load .glass,.load .track{display:none}}
+@media (prefers-reduced-motion: reduce){*,#quib *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phone">
+  <main id="screen" aria-live="polite"></main>
+  <button id="quib" class="p-idle" aria-label="Quib, the Quiblee mascot. Tap to change his pose."><span class="shadow"></span><span class="act"><span class="pose"><span class="bob">
+    <img class="q q-wave" src="q-wave.webp" alt=""><img class="q q-cheer" src="q-cheer.webp" alt=""><img class="q q-think" src="q-think.webp" alt=""><img class="q q-point" src="q-point.webp" alt=""><img class="q q-proud" src="q-proud.webp" alt=""><img class="q q-shy" src="q-shy.webp" alt="">
+  </span></span></span></button>
+</div>
+<script>
+/* Quiblee app preview. One page, real state: what you pick, add and check off carries between screens. */
+const ICONS = {"play": "<path fill-rule=\"evenodd\" d=\"M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z\" clip-rule=\"evenodd\"/>", "check": "<path fill-rule=\"evenodd\" d=\"M19.916 4.626a.75.75 0 0 1 .208 1.04l-9 13.5a.75.75 0 0 1-1.154.114l-6-6a.75.75 0 0 1 1.06-1.06l5.353 5.353 8.493-12.74a.75.75 0 0 1 1.04-.207Z\" clip-rule=\"evenodd\"/>", "chevron-left": "<path fill-rule=\"evenodd\" d=\"M7.72 12.53a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 1 1 1.06 1.06L9.31 12l6.97 6.97a.75.75 0 1 1-1.06 1.06l-7.5-7.5Z\" clip-rule=\"evenodd\"/>", "chevron-right": "<path fill-rule=\"evenodd\" d=\"M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z\" clip-rule=\"evenodd\"/>", "chevron-down": "<path fill-rule=\"evenodd\" d=\"M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z\" clip-rule=\"evenodd\"/>", "x-mark": "<path fill-rule=\"evenodd\" d=\"M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z\" clip-rule=\"evenodd\"/>", "plus": "<path fill-rule=\"evenodd\" d=\"M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z\" clip-rule=\"evenodd\"/>", "minus": "<path fill-rule=\"evenodd\" d=\"M4.25 12a.75.75 0 0 1 .75-.75h14a.75.75 0 0 1 0 1.5H5a.75.75 0 0 1-.75-.75Z\" clip-rule=\"evenodd\"/>", "bell": "<path fill-rule=\"evenodd\" d=\"M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9Zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0Z\" clip-rule=\"evenodd\"/>", "arrow-right": "<path fill-rule=\"evenodd\" d=\"M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z\" clip-rule=\"evenodd\"/>", "paper-airplane": "<path d=\"M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z\"/>", "arrow-up-on-square": "<path d=\"M11.47 1.72a.75.75 0 0 1 1.06 0l3 3a.75.75 0 0 1-1.06 1.06l-1.72-1.72V7.5h-1.5V4.06L9.53 5.78a.75.75 0 0 1-1.06-1.06l3-3ZM11.25 7.5V15a.75.75 0 0 0 1.5 0V7.5h3.75a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3h3.75Z\"/>", "adjustments-horizontal": "<path d=\"M18.75 12.75h1.5a.75.75 0 0 0 0-1.5h-1.5a.75.75 0 0 0 0 1.5ZM12 6a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 12 6ZM12 18a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 12 18ZM3.75 6.75h1.5a.75.75 0 1 0 0-1.5h-1.5a.75.75 0 0 0 0 1.5ZM5.25 18.75h-1.5a.75.75 0 0 1 0-1.5h1.5a.75.75 0 0 1 0 1.5ZM3 12a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 3 12ZM9 3.75a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5ZM12.75 12a2.25 2.25 0 1 1 4.5 0 2.25 2.25 0 0 1-4.5 0ZM9 15.75a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z\"/>", "lock-closed": "<path fill-rule=\"evenodd\" d=\"M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z\" clip-rule=\"evenodd\"/>", "arrow-top-right-on-square": "<path fill-rule=\"evenodd\" d=\"M15.75 2.25H21a.75.75 0 0 1 .75.75v5.25a.75.75 0 0 1-1.5 0V4.81L8.03 17.03a.75.75 0 0 1-1.06-1.06L19.19 3.75h-3.44a.75.75 0 0 1 0-1.5Zm-10.5 4.5a1.5 1.5 0 0 0-1.5 1.5v10.5a1.5 1.5 0 0 0 1.5 1.5h10.5a1.5 1.5 0 0 0 1.5-1.5V10.5a.75.75 0 0 1 1.5 0v8.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V8.25a3 3 0 0 1 3-3h8.25a.75.75 0 0 1 0 1.5H5.25Z\" clip-rule=\"evenodd\"/>", "arrow-path": "<path fill-rule=\"evenodd\" d=\"M4.755 10.059a7.5 7.5 0 0 1 12.548-3.364l1.903 1.903h-3.183a.75.75 0 1 0 0 1.5h4.992a.75.75 0 0 0 .75-.75V4.356a.75.75 0 0 0-1.5 0v3.18l-1.9-1.9A9 9 0 0 0 3.306 9.67a.75.75 0 1 0 1.45.388Zm15.408 3.352a.75.75 0 0 0-.919.53 7.5 7.5 0 0 1-12.548 3.364l-1.902-1.903h3.183a.75.75 0 0 0 0-1.5H2.984a.75.75 0 0 0-.75.75v4.992a.75.75 0 0 0 1.5 0v-3.18l1.9 1.9a9 9 0 0 0 15.059-4.035.75.75 0 0 0-.53-.918Z\" clip-rule=\"evenodd\"/>", "chart-bar": "<path d=\"M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75ZM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 0 1-1.875-1.875V8.625ZM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 0 1 3 19.875v-6.75Z\"/>", "arrow-down": "<path fill-rule=\"evenodd\" d=\"M12 2.25a.75.75 0 0 1 .75.75v16.19l6.22-6.22a.75.75 0 1 1 1.06 1.06l-7.5 7.5a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 1 1 1.06-1.06l6.22 6.22V3a.75.75 0 0 1 .75-.75Z\" clip-rule=\"evenodd\"/>", "sparkles": "<path fill-rule=\"evenodd\" d=\"M9 4.5a.75.75 0 0 1 .721.544l.813 2.846a3.75 3.75 0 0 0 2.576 2.576l2.846.813a.75.75 0 0 1 0 1.442l-2.846.813a3.75 3.75 0 0 0-2.576 2.576l-.813 2.846a.75.75 0 0 1-1.442 0l-.813-2.846a3.75 3.75 0 0 0-2.576-2.576l-2.846-.813a.75.75 0 0 1 0-1.442l2.846-.813A3.75 3.75 0 0 0 7.466 7.89l.813-2.846A.75.75 0 0 1 9 4.5ZM18 1.5a.75.75 0 0 1 .728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 0 1 0 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 0 1-1.456 0l-.258-1.036a2.625 2.625 0 0 0-1.91-1.91l-1.036-.258a.75.75 0 0 1 0-1.456l1.036-.258a2.625 2.625 0 0 0 1.91-1.91l.258-1.036A.75.75 0 0 1 18 1.5ZM16.5 15a.75.75 0 0 1 .712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 0 1 0 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 0 1-1.422 0l-.395-1.183a1.5 1.5 0 0 0-.948-.948l-1.183-.395a.75.75 0 0 1 0-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0 1 16.5 15Z\" clip-rule=\"evenodd\"/>", "squares-2x2": "<path fill-rule=\"evenodd\" d=\"M3 6a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6Zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3V6ZM3 15.75a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2.25Zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3v-2.25Z\" clip-rule=\"evenodd\"/>", "clock": "<path fill-rule=\"evenodd\" d=\"M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6Z\" clip-rule=\"evenodd\"/>"};
+const ic = (n, s = 20) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="${s}" height="${s}" style="flex:none">${ICONS[n]}</svg>`;
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const AREAS = [['Body', 'stretches, runs, food'], ['Mind', 'books, focus, calm'], ['Craft', 'drawing, music, code'], ['Home', 'cooking, cleaning'], ['People', 'friends, family'], ['Play', 'trips, games, fun']];
+const SLOTS = [['Morning', '6 to 11', 430], ['Afternoon', '12 to 5', 765], ['Evening', '6 to 10', 1200], ['Any time', 'wherever it fits', 600]];
+const POSES = ['idle', 'wave', 'cheer', 'think', 'proud', 'sleepy', 'point', 'shy'];
+const POSE_LINES = { idle: 'Just floating.', wave: 'Hi! Hello! Hi!', cheer: 'Let us GO!', think: 'Hmm. Thinking.', proud: 'Look at me. Tall.', sleepy: 'Five more minutes...', point: 'Over there!', shy: 'Oh. You tapped me.' };
+// The reels the pretend "other app" hands over, in order.
+const LINKS = [
+  ['Instagram', /^https?:\/\/(www\.)?instagram\.com\/(reels?|p|tv)\/[\w-]+/i], ['TikTok', /^https?:\/\/((www|m)\.)?tiktok\.com\/(@[\w.-]+\/video\/\d+|t\/\w+)/i], ['TikTok', /^https?:\/\/(vm|vt)\.tiktok\.com\/\w+/i],
+  ['YouTube', /^https?:\/\/((www|m)\.)?youtube\.com\/shorts\/[\w-]+/i], ['YouTube', /^https?:\/\/youtu\.be\/[\w-]+/i]
+];
+const platformOf = (u) => { const m = LINKS.find((l) => l[1].test(String(u).trim())); return m ? m[0] : null; };
+const stepsFor = (what) => { const w = what.replace(/[.!?]+$/, ''); return ['Set out what you need for: ' + w, 'Do the smallest version of it, two minutes', 'Do it again, a little longer', 'Do the whole thing once', 'Repeat it: ' + w]; };
+const QUIZ = [
+  { q: 'How hard did this pull at you?', kind: 'scale', lo: 'Barely', hi: 'Hard' },
+  { q: 'How close is it to the life you want?', kind: 'scale', lo: 'Not close', hi: 'Exactly it' },
+  { q: 'Where does it belong?', kind: 'area' },
+  { q: 'When would you actually start?', kind: 'pick', opts: ['Today', 'This week', 'Someday'] },
+  { q: 'How much of a day can it have?', kind: 'pick', opts: ['2 min', '5 min', '15 min', '30 min'] },
+  { q: 'When in your day?', kind: 'pick', opts: SLOTS.map((s) => s[0]) }
+];
+
+const fresh = () => ({ screen: 'onb', onb: 0, gone: {}, areas: { 0: true, 3: true }, slot: 0, nudge: 430, nudgeOn: false, haptics: true, name: 'Sam',
+  reels: [], free: 0, plus: false, plan: 1, bill: 1, q1: null, q2: null, q3: null, q4: null, area0: null, slot0: null, pop: null, planFor: null, cam: null, fed: 0, link: '', v: 6,
+  log: [], focus: null, doneFor: null, readyFor: null, firstPlan: false, fresh: '', just: '', dir: '', draft: null, quiz: null, note: '', pose: null, poseLine: '', paywallBack: 'home', k: 0 });
+let S = fresh();
+let lastScreen = '';
+
+const clock = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return ((h + 11) % 12 + 1) + ':' + (mm < 10 ? '0' : '') + mm + (h < 12 ? ' AM' : ' PM'); };
+// Haptic vocabulary. In a browser this is navigator.vibrate (Android only); the iPhone app uses the same names with real haptics.
+const H = { tap: 8, select: 6, tick: 4, pick: 10, thud: 18, success: [12, 40, 22], big: [20, 40, 20, 40, 40], warn: [30, 30, 30] };
+const buzz = (pattern = H.tap) => { try { if (S.haptics && navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} };
+const scoreOf = (a) => Math.round(((a[0] - 1) / 4 * 0.45 + (a[1] - 1) / 4 * 0.35 + [1, 0.6, 0.2][a[3]] * 0.2) * 100);
+const sizeOf = (sc) => (sc < 40 ? 2 : sc >= 70 ? 5 : 3);
+const todaySteps = () => S.reels.filter((r) => !r.waiting).map((r) => { const i = r.steps.findIndex((s) => !s.done); const j = i < 0 ? r.steps.length - 1 : i; return { r, s: r.steps[j], j }; }).filter((x) => !x.s.later || x.s.done);
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const streak = () => { let n = 0; const d = new Date(); while (S.log.some((l) => l.k === dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
+
+const WHY = ['Setting things out removes the first excuse.', 'Two minutes is small enough for a bad day.', 'A little longer, while the last one is fresh.', 'Once all the way through, so you know you can.', 'Repeating it is what turns a reel into a habit.'];
+const stamp = (st) => { st.when = st.label + ' · ' + st.time + ' · ' + st.mins + ' min'; return st; };
+function makeReel(feed, answers) {
+  const sc = scoreOf(answers), n = sizeOf(sc), slot = SLOTS[answers[5]], mins = [2, 5, 15, 30][answers[4]];
+  const idx = [0, 1, 2, 3].slice(0, n - 1).concat([4]);
+  return { id: 'r' + Date.now() + '-' + S.reels.length, title: feed.title, area: answers[2], score: sc, habit: true, waiting: false, tone: S.reels.length % 4,
+    steps: idx.map((k, i) => { const habit = k === 4, label = habit ? 'Habit · daily' : i === 0 ? 'Today' : 'Day ' + (i + 1); return stamp({ t: feed.steps[k], why: WHY[k], habit, label, label0: label, time: clock(slot[2] + i * 2), mins: i === 0 ? 1 : mins, done: false, small: false, later: false }); }) };
+}
+
+/* ---------- shared pieces ---------- */
+const talk = (say, pose, size = 96, re = false, side = '', move = '') => `<div class="talk ${side}"><div class="slot" data-quib="${pose}" data-move="${move}" style="width:${size}px;height:${size}px"></div><div class="bub${re ? ' re' : ''}">${say}</div></div>`;
+let lastBar = 0;
+const words = (say, base = 520) => { let i = 0; return String(say).replace(/(<[^>]+>)|([^\s<]+)/g, (m, tag, w) => (tag ? tag : `<span class="w" style="animation-delay:${base + 45 * i++}ms">${w}</span>`)); };
+const bar = () => { const to = Math.round(100 * (S.onb - 1) / 13), from = lastBar; lastBar = to; return `<div class="row"><button class="circ" data-act="back" aria-label="Back" style="background:none;margin-left:-10px">${ic('arrow-left', 22)}</button><div class="bar" role="img" aria-label="Setup, ${to} percent done"><i style="width:${from}%" data-to="${to}"></i></div></div>`; };
+const mid = (say, pose, size = 150, move = '') => `<div class="center mid"><div class="bub tail">${words(say)}</div><div class="slot" data-quib="${pose}" data-move="${move}" style="width:${size}px;height:${size}px"></div></div>`;
+const ask = (say, pose, move = '', right = false) => `<div class="talk ask${right ? ' right' : ''}"><div class="slot" data-quib="${pose}" data-move="${move}" style="width:84px;height:84px"></div><div class="bub re side">${words(say, 90)}</div></div>`;
+const note = (say) => `<div class="sub" style="font-size:15px">${say}</div>`;
+const stepBtn = (s, act, arg) => `<button class="step${s.done ? ' done' : ''}${S.just === arg ? ' just' : ''}" data-act="${act}" data-arg="${arg}" aria-pressed="${s.done}"><span class="dot">${ic('check', 18)}</span><span style="flex:1;min-width:0"><b>${esc(s.t)}</b><small>${esc(s.when)}</small></span></button>`;
+const scale = (v, act) => `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">${[1, 2, 3, 4, 5].map((n) => `<button class="opt${n === v ? ' hot' : n < v ? ' on' : ''}" data-act="${act}" data-arg="${n}" aria-pressed="${n === v}" aria-label="${n} of 5" style="height:64px;padding:0;text-align:center;font:800 20px var(--mono);${n === v ? 'transform:translateY(-6px)' : ''}">${n}</button>`).join('')}</div>`;
+const SCALE_SAY = ['Okay, barely.', 'A little. Noted.', 'Middle of the road.', 'Ooh, that matters.', 'Yes! Top of the list.'];
+const SCALE_POSE = ['sleepy', 'shy', 'idle', 'proud', 'cheer'];
+
+/* ---------- screens: each returns HTML; the mascot goes to the element marked data-quib ---------- */
+const V = {};
+const QS = [
+  { k: 'q1', q: 'Do you send motivational reels to yourself?', o: ['Yes, all the time', 'Sometimes', 'Not really'], say: ['Same. My saved folder is huge.', 'Now and then. Got it.', 'Honest! I like that.'], pose: ['cheer', 'idle', 'shy'] },
+  { k: 'q2', q: 'How many a day?', o: ['1 or 2', '3 to 5', '6 to 10', 'More than 10'], say: ['A careful saver.', 'A steady stream.', 'That is a lot of intentions.', 'Wow. A firehose.'], pose: ['idle', 'proud', 'think', 'cheer'] },
+  { k: 'q3', q: 'How often do you actually act on one?', o: ['Almost never', 'Now and then', 'Most of the time'], say: ['That is the gap I close.', 'Some stick. Most do not?', 'Impressive. Truly.'], pose: ['shy', 'think', 'proud'] },
+  { k: 'q4', q: 'When you save one, do you know the next step?', o: ['Yes, always', 'Roughly', 'No idea'], say: ['Then you only need the nudge.', 'Roughly is where plans stall.', 'That is exactly my job.'], pose: ['proud', 'think', 'point'] }
+];
+const read = () => { const week = [10, 28, 56, 90][S.q2 || 0] * (S.q1 === 2 ? 0.3 : 1), did = [5, 25, 70][S.q3 || 0], lost = Math.round(week * (1 - did / 100));
+  const fit = (S.q1 === 0 ? 2 : S.q1 === 1 ? 1 : 0) + (S.q3 === 0 ? 2 : S.q3 === 1 ? 1 : 0) + (S.q4 === 2 ? 2 : S.q4 === 1 ? 1 : 0);
+  return { week: Math.round(week), did, lost, fit, line: fit >= 4 ? 'You save plenty. The step after saving is what is missing.' : fit >= 2 ? 'You act on some. A plan would catch the rest.' : 'You may not need me much. Have a look anyway.' }; };
+const quest = (i) => { const Q = QS[i], v = S[Q.k], right = i % 2 === 1; return `${bar()}${ask(v === null ? Q.q : Q.say[v], v === null ? 'think' : Q.pose[v], right ? 'peekr' : 'peekl', right)}
+      <div><div class="kick">Question ${i + 1} of 4</div><h1 style="font-size:26px;min-height:66px;margin-top:8px">${Q.q}</h1></div>
+      <div class="opts" style="display:flex;flex-direction:column;gap:12px">${Q.o.map((o, j) => `<button class="opt${j === v ? ' on' : ''} row between" data-act="answer" data-arg="${Q.k}:${j}" aria-pressed="${j === v}" style="height:60px;padding:0 20px"><b style="font-size:18px;font-weight:800">${o}</b><span style="opacity:${j === v ? 1 : 0};display:flex">${ic('check', 20)}</span></button>`).join('')}</div>
+      <div class="sp"></div><button class="cta" data-act="next" ${v === null ? 'disabled' : ''}>Continue</button>`; };
+const ONB_LAST = 14;
+const TYPES = [['The Finisher', 'shy'], ['The Sometimes-Doer', 'proud'], ['The Collector', 'point']];
+V.onb = () => [
+  () => `<button class="raw load" data-act="next" aria-label="Quiblee is loading. Tap to start.">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liquid" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="4"><animate attributeName="baseFrequency" dur="5s" values="0.012 0.02;0.022 0.012;0.012 0.02" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="2.3s" values="40;22;0" keyTimes="0;.55;1" fill="freeze"/></feDisplacementMap></filter></svg>
+      <div class="glow"></div>
+      <div class="stage"><div class="liq"><div class="soft"><div class="sil"></div></div></div><img class="real" src="q-proud.webp" alt=""><div class="glass"></div></div>
+      <div class="wm">quiblee</div><div class="track"><i></i></div></button>`,
+  () => `<div class="center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0">
+      <div class="slot" data-quib="wave" data-move="hop" style="width:170px;height:170px"></div>
+      <div style="font-size:48px;font-weight:900;letter-spacing:-2.4px;line-height:1">quiblee</div>
+      <div class="sub" style="text-align:center;font-size:17px;max-width:260px">Do the things you save.</div></div>
+      <button class="cta shine" data-act="next">Get started</button><div class="sub" style="text-align:center;font-size:13px">Takes about a minute. No account needed.</div>`,
+  () => `${bar()}${mid('Hi there! I am Quib!', 'wave', 160, 'drop')}<button class="cta" data-act="next">Continue</button>`,
+  () => `${bar()}${mid('<b>4 quick questions</b> to see if I can actually help you.', 'proud', 170, 'near')}<button class="cta" data-act="next">Continue</button>`,
+  () => quest(0),
+  () => quest(1),
+  () => `${bar()}${mid('About <b><span data-count="' + read().week + '">0</span> a week</b>. That is a lot of good intentions.', 'think', 150, 'loop')}<button class="cta" data-act="next">Continue</button>`,
+  () => quest(2),
+  () => quest(3),
+  () => `${bar()}<div class="center mid" style="gap:24px"><div class="slot" data-quib="think" data-move="loop" style="width:130px;height:130px"></div><h1 style="font-size:26px;text-align:center">Reading your answers</h1>
+      <div style="display:flex;flex-direction:column;gap:12px;width:100%">${['Counting what you save', 'Finding where it stalls', 'Sizing a first step for you'].map((t, i) => `<div class="opt row tickrow" style="animation-delay:${0.3 + i * 0.7}s"><span class="tk" style="animation-delay:${0.7 + i * 0.7}s">${ic('check', 16)}</span><b style="font-size:16px">${t}</b></div>`).join('')}</div></div>
+      <div class="bar" style="flex:none"><i style="animation:fill 2.6s linear both"></i></div>`,
+  () => { const r = read(), T = TYPES[r.fit >= 4 ? 2 : r.fit >= 2 ? 1 : 0]; return `${bar()}${ask(r.line, T[1], 'peekr', true)}
+      <div><div class="kick" style="color:var(--bluet)">Your motivation read</div><h1 style="font-size:30px;margin-top:8px">${T[0]}</h1></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="opt"><div class="big" style="color:var(--txt)" data-count="${r.week}">0</div><div class="sub" style="font-size:13px;margin-top:6px">reels saved a week</div></div><div class="opt"><div class="big" style="color:var(--txt)" data-count="${r.did}" data-suffix="%">0</div><div class="sub" style="font-size:13px;margin-top:6px">you act on</div></div></div>
+      <div class="opt"><div class="row" style="align-items:baseline"><div class="big" data-count="${r.lost}">0</div><div class="sub" style="font-size:14px">a week that go nowhere</div></div><div class="bar orange" style="margin-top:14px;flex:none"><i style="width:0" data-to="${100 - r.did}"></i></div></div>
+      <div class="sub" style="font-size:13px">Estimates from your four answers, not measurements.</div>
+      <div class="sp"></div><button class="cta" data-act="next">Show me the fix</button>`; },
+  () => `${bar()}${ask('Here is what I do with one reel.', 'point', 'peekl')}
+      <div class="demo"><div class="dn lt"><span class="kick" style="color:#3E5878">1 · You share a reel</span><b>Morning stretch routine</b></div>
+        <span class="darr">${ic('arrow-down', 18)}</span>
+        <div class="dn"><span class="kick">2 · Three quick questions</span><div class="row" style="gap:6px;flex-wrap:wrap">${['How much it matters', 'How much time', 'When'].map((t) => `<span class="plat still">${t}</span>`).join('')}</div></div>
+        <span class="darr">${ic('arrow-down', 18)}</span>
+        <div class="row" style="gap:8px">${['2 minutes today', 'A bit longer', 'Daily habit'].map((t, i) => `<div class="dn" style="flex:1;min-width:0"><span class="kick">${i === 2 ? 'Habit' : 'Step ' + (i + 1)}</span><b style="font-size:13px">${t}</b></div>`).join('')}</div></div>
+      <div class="sub" style="font-size:14px">One reel in, a few small steps out. The last step becomes a habit.</div>
+      <div class="sp"></div><button class="cta" data-act="next">Continue</button>`,
+  () => `${bar()}${ask(S.area0 === null ? 'Pick one. You can add more later.' : AREAS[S.area0][0] + '. Good place to start.', S.area0 === null ? 'think' : 'cheer', 'peekr', true)}
+      <h1 style="font-size:26px">What should your reels change first?</h1>
+      <div class="opts" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${AREAS.map((a, i) => `<button class="opt${i === S.area0 ? ' on' : ''}" data-act="area0" data-arg="${i}" aria-pressed="${i === S.area0}" style="min-height:74px"><b style="font-size:18px;font-weight:800;display:block">${a[0]}</b><span style="font-size:12px;opacity:.75">${a[1]}</span></button>`).join('')}</div>
+      <div class="sp"></div><button class="cta" data-act="next" ${S.area0 === null ? 'disabled' : ''}>Continue</button>`,
+  () => `${bar()}${ask(S.slot0 === null ? 'I only nudge once a day.' : SLOTS[S.slot0][0] + '. I will keep it small.', S.slot0 === null ? 'think' : 'proud', 'peekl')}
+      <h1 style="font-size:26px">When do you have a few minutes?</h1>
+      <div class="opts" style="display:flex;flex-direction:column;gap:12px">${SLOTS.map((s, i) => `<button class="opt${i === S.slot0 ? ' on' : ''} row between" data-act="slot0" data-arg="${i}" aria-pressed="${i === S.slot0}" style="height:60px;padding:0 20px"><b style="font-size:18px;font-weight:800">${s[0]}</b><span style="font-size:13px;opacity:.75">${s[1]}</span></button>`).join('')}</div>
+      <div class="sp"></div><button class="cta" data-act="next" ${S.slot0 === null ? 'disabled' : ''}>Continue</button>`,
+  () => `${bar()}${mid('That is everything I need. <b>Send me your first reel!</b>', 'cheer', 180, 'spin')}<button class="cta shine" data-act="enterApp">Open Quiblee</button>`
+][S.onb]();
+
+const NW = 210, NH = 86, GX = 250, GY = 132;
+const wire = (x1, y1, x2, y2, hot) => { const d = `M${x1} ${y1} C${x1 + 60} ${y1} ${x2 - 60} ${y2} ${x2} ${y2}`; return `<path class="wr" pathLength="1" d="${d}" fill="none" stroke="${hot ? '#B3C4DB' : '#4A4D56'}" stroke-width="3" stroke-linecap="round"/>${hot ? `<path class="fl" pathLength="1" d="${d}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>` : ''}<circle cx="${x1}" cy="${y1}" r="5" fill="${hot ? '#B3C4DB' : '#8A8E97'}"/><circle cx="${x2}" cy="${y2}" r="5" fill="${hot ? '#B3C4DB' : '#8A8E97'}"/>`; };
+const canPlan = () => S.plus || S.free > 0;
+function mapHTML() {
+  const n = Math.max(S.reels.length, 1), H = n * GY + 120, cy = H / 2, x0 = 40, x1 = 40 + 170 + 80; let wires = '', nodes = '';
+  nodes += `<div class="node src" style="left:${x0}px;top:${cy - 43}px;width:170px"><span class="kick" style="color:var(--ink);opacity:.7">Start</span><b>Reels you send</b><small>${S.reels.length} so far</small></div>`;
+  if (!S.reels.length) { wires += wire(x0 + 170, cy, x1, cy); nodes += `<button class="node ghostn" data-act="newReel" style="left:${x1}px;top:${cy - 43}px;width:${NW}px"><span class="kick">Empty</span><b>Send a reel</b><small>It lands here</small></button>`; }
+  S.reels.forEach((r, i) => { const y = 60 + i * GY + NH / 2;
+    wires += wire(x0 + 170, cy, x1, y, !r.waiting);
+    nodes += `<button class="node reeln${r.id === S.fresh ? ' land' : ''}" data-act="open" data-arg="${i}" style="left:${x1}px;top:${y - NH / 2}px;width:${NW}px;animation-delay:${i * 0.05}s"><span class="kick" style="color:var(--bluet)">${r.platform || 'Reel'}${r.waiting ? '' : ' · ' + AREAS[r.area][0]}</span><b>${esc(r.title)}</b><small>${r.waiting ? 'Saved · no plan yet' : r.steps.filter((x) => x.done).length + ' of ' + r.steps.length + ' done'}</small></button>`;
+    if (r.waiting) { const x = x1 + GX; wires += wire(x1 + NW, y, x, y); nodes += `<button class="node lockn" data-act="unlock" data-arg="${i}" style="left:${x}px;top:${y - NH / 2}px;width:${NW}px"><span class="kick" style="color:var(--ort);display:flex;align-items:center;gap:6px">${ic('lock-closed', 12)} Plan locked</span><b>Turn this into a plan</b><small>Tap to unlock</small></button>`; }
+    r.steps.forEach((st, j) => { const x = x1 + GX * (j + 1), px = x1 + GX * j + NW; wires += wire(px, y, x, y, st.done);
+      nodes += `<button class="node stepn${st.done ? ' done' : ''}${S.just === i + ':' + j ? ' just' : ''}" data-act="focus" data-arg="${i}:${j}" aria-label="${st.done ? 'Done: ' : ''}${esc(st.t)}" style="left:${x}px;top:${y - NH / 2}px;width:${NW}px;animation-delay:${0.1 + j * 0.08}s"><span class="kick">${j === r.steps.length - 1 ? 'Habit' : 'Step ' + (j + 1)}</span><b>${esc(st.t)}</b><small>${esc(st.when.split(' · ').slice(0, 2).join(' · '))}</small></button>`; }); });
+  const W = x1 + GX * 6 + 60;
+  if (!S.cam) S.cam = { x: 12, y: Math.round((760 - H * 0.74) / 2), z: 0.74 };
+  return `<div class="raw canvas${lastScreen.indexOf('home') === 0 ? '' : ' in'}" id="cv"><div class="world" id="world" style="width:${W}px;height:${H}px;transform:translate(${S.cam.x}px,${S.cam.y}px) scale(${S.cam.z})"><svg width="${W}" height="${H}" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">${wires}</svg>${nodes}</div></div>`;
+}
+const tierCard = (i, name, sub, price) => `<button class="opt${i === S.plan ? ' white' : ''} row between" data-act="planPick" data-arg="${i}" aria-pressed="${i === S.plan}" style="min-height:70px;padding:12px 18px"><span><b style="font-size:18px;font-weight:900">${name}</b><span style="display:block;font-size:13px;opacity:.8;margin-top:3px">${sub}</span></span><span style="font:900 17px var(--mono);text-align:right">${price}</span></button>`;
+const popPay = () => `<div class="veil" data-act="closePaywall"></div><div class="sheetbox popbox" style="background:linear-gradient(180deg,#26282E,#131417)"><div class="grab"></div>
+    <div class="row between right" style="align-items:flex-start"><div><h1 style="font-size:28px">Turn reels<br>into plans.</h1></div><div class="slot" data-quib="proud" data-move="peekr" style="width:92px;height:92px;margin-top:-6px"></div></div>
+    <div class="sub">${S.planFor !== null ? 'Your reel is saved on the map. ' : ''}Sending reels is free. A plan needs a pass.</div>
+    <div class="row" role="group" aria-label="Billing" style="background:var(--deep);border-radius:999px;padding:4px;gap:4px">${['Monthly', 'Yearly'].map((b, i) => `<button class="chip${S.bill === i ? ' on' : ''}" data-act="bill" data-arg="${i}" aria-pressed="${S.bill === i}" style="flex:1;${S.bill === i ? '' : 'background:none'}">${b}${i ? ' · save more' : ''}</button>`).join('')}</div>
+    ${tierCard(0, 'Starter', '10 plans a month', S.bill ? '$29.99<small style="display:block;font:600 11px var(--mono);opacity:.7">a year</small>' : '$3.99<small style="display:block;font:600 11px var(--mono);opacity:.7">a month</small>')}
+    ${tierCard(1, 'Unlimited', S.bill ? 'Every reel · 7 days free' : 'Every reel, no cap', S.bill ? '$39.99<small style="display:block;font:600 11px var(--mono);opacity:.7">a year</small>' : '$7.99<small style="display:block;font:600 11px var(--mono);opacity:.7">a month</small>')}
+    <button class="cta orange shine" data-act="buy">${S.plan === 1 && S.bill ? 'Start 7 days free' : 'Continue'}</button><button class="ghost" data-act="closePaywall">Not now</button>
+    <div class="sub" style="text-align:center;font-size:11px">Preview only: nothing is charged. Renews automatically until cancelled.</div></div>`;
+const popFirst = () => `<div class="veil"></div><div class="popcard" role="dialog" aria-modal="true" aria-label="Send your first reel">
+    <div class="halo"></div><div class="slot" data-quib="point" data-move="drop" style="position:absolute;left:50%;top:-62px;margin-left:-62px;width:124px;height:124px"></div>
+    <div class="kick" style="color:var(--bluet)">One thing to do</div><h1 style="font-size:30px">Send your first reel.</h1>
+    <div class="sub" style="font-size:15px">Quiblee starts with one reel you saved. It lands on your map as the first node.</div>
+    <div class="row" style="justify-content:center;gap:8px">${['Instagram', 'TikTok', 'YouTube'].map((n, i) => `<span class="plat" style="animation-delay:${i * 0.8}s">${n}</span>`).join('')}</div>
+    <button class="cta shine pulse" data-act="newReel">${ic('plus', 18)} Paste a reel link</button>
+    <div class="sub" style="font-size:12px">On your iPhone you tap Share, then Quiblee. This preview takes a pasted link.</div></div>`;
+const mmss = (s) => Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+const SHEET = 'background:linear-gradient(180deg,#26282E,#131417)';
+const popReady = () => { const i = S.readyFor, r = S.reels[i]; if (!r || r.waiting) return ''; const st = r.steps[0];
+  return `<div class="veil"></div><div class="sheetbox popbox" role="dialog" aria-label="Your plan is ready" style="${SHEET}"><div class="grab"></div>
+    <div class="row between" style="align-items:flex-end"><div style="flex:1"><div class="kick" style="color:var(--bluet)">Plan ready · ${r.steps.length} steps</div><h1 style="font-size:28px;margin-top:6px">It is on your map.</h1></div><div class="slot" data-quib="cheer" data-move="spin" style="width:96px;height:96px"></div></div>
+    <div class="opt" style="background:var(--deep)"><div class="kick">First step · ${st.mins} min</div><b style="display:block;font-size:17px;margin-top:6px">${esc(st.t)}</b><div class="sub" style="font-size:13px;margin-top:6px">${st.why}</div></div>
+    <div class="opt row between"><div><b style="font-size:15px">Nudge me daily at ${clock(S.nudge)}</b><div class="sub" style="font-size:12px;margin-top:3px">One reminder, for the next step only</div></div><button class="switch${S.nudgeOn ? ' on' : ''}" data-act="toggle" data-arg="nudgeOn" role="switch" aria-checked="${S.nudgeOn}" aria-label="Daily nudge"><i></i></button></div>
+    <button class="cta shine" data-act="focus" data-arg="${i}:0">Start step 1 now ${ic('arrow-right', 18)}</button><button class="ghost" data-act="closePop">See the map</button></div>`; };
+const popFocus = () => { const f = S.focus, r = S.reels[f.ri], st = r.steps[f.si], total = st.mins * 60;
+  return `<div class="veil" data-act="closePop"></div><div class="sheetbox popbox" role="dialog" aria-label="Step" style="${SHEET}"><div class="grab"></div>
+    <div class="row between"><div class="kick" style="color:var(--bluet)">${st.habit ? 'Habit' : 'Step ' + (f.si + 1) + ' of ' + r.steps.length} · ${AREAS[r.area][0]}</div><button class="circ" data-act="closePop" aria-label="Close">${ic('x-mark', 20)}</button></div>
+    <h1 style="font-size:26px">${esc(st.t)}</h1><div class="sub" style="font-size:14px">${st.why}</div>
+    <div class="opt" style="background:var(--deep);text-align:center"><div id="tm" class="big${f.run ? ' run' : ''}" style="font-size:52px">${mmss(f.left)}</div><div class="bar" style="margin-top:14px"><i id="tmb" style="width:${Math.round(100 * (1 - f.left / total))}%"></i></div>
+      <button class="chip" data-act="timer" style="margin-top:14px;min-width:150px" ${f.left === 0 ? 'disabled' : ''}>${f.left === 0 ? 'Time is up' : f.run ? 'Pause' : f.left < total ? 'Resume' : 'Start ' + st.mins + ' min'}</button></div>
+    <button class="cta${f.left === 0 ? ' shine' : ''}" data-act="doneStep">${ic('check', 18)} ${st.done ? 'Mark not done' : 'Done'}</button>
+    <div class="row" style="gap:8px">${st.small || st.done ? '' : `<button class="chip" data-act="shrink" style="flex:1">Make it smaller</button>`}${st.done ? '' : `<button class="chip" data-act="later" style="flex:1">Not today</button>`}<a class="chip" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit">${ic('play', 14)} Reel</a></div></div>`; };
+const popDone = () => { const d = S.doneFor, r = S.reels[d.ri], n = r.steps.filter((s) => s.done).length, all = n === r.steps.length, nx = r.steps.findIndex((s) => !s.done);
+  return `<div class="veil" data-act="closePop"></div><div class="sheetbox popbox" role="dialog" aria-label="Step done" style="${SHEET}"><div class="grab"></div>
+    <div class="row between" style="align-items:flex-end"><div class="slot" data-quib="${all ? 'cheer' : 'proud'}" data-move="${all ? 'spin' : 'hop'}" style="width:96px;height:96px"></div><div style="flex:1;padding-left:14px"><div class="kick" style="color:var(--bluet)">Day ${streak()} · ${n} of ${r.steps.length}</div><h1 style="font-size:28px;margin-top:6px">${all ? 'Plan finished.' : 'Step done.'}</h1></div><span class="sparks">${ic('sparkles', 26)}</span></div>
+    <div class="row" style="gap:6px">${r.steps.map((s, i) => `<span class="pip${s.done ? ' on' : ''}" style="animation-delay:${0.2 + i * 0.08}s"></span>`).join('')}</div>
+    ${all ? `<div class="sub">The last step repeats daily now. It lives in Progress as a habit.</div>` : `<div class="opt" style="background:var(--deep)"><div class="kick">Next · ${r.steps[nx].label}</div><b style="display:block;font-size:16px;margin-top:6px">${esc(r.steps[nx].t)}</b></div>`}
+    <button class="cta" data-act="${all ? 'toWeek' : 'closePop'}">${all ? 'See my progress' : 'Back to the map'}</button>${all ? '' : `<button class="ghost" data-act="focus" data-arg="${d.ri}:${nx}">Do the next one now</button>`}</div>`; };
+const POPS = { pay: popPay, first: popFirst, ready: popReady, focus: popFocus, done: popDone };
+V.home = () => { const t = todaySteps(), done = t.filter((x) => x.s.done).length;
+  return `${mapHTML()}
+    <div class="raw row between" style="position:absolute;left:20px;right:20px;top:24px"><button class="chip" data-act="go" data-arg="today" style="box-shadow:var(--sh)">${t.length ? done + '/' + t.length + ' today' : 'Today'}</button><div class="row" style="gap:8px"><button class="circ" data-act="go" data-arg="week" aria-label="Progress">${ic('chart-bar', 18)}</button><button class="circ" data-act="zoom" data-arg="-1" aria-label="Zoom out">${ic('minus', 18)}</button><button class="circ" data-act="zoom" data-arg="1" aria-label="Zoom in">${ic('plus', 18)}</button><button class="circ" data-act="go" data-arg="settings" aria-label="Settings">${ic('adjustments-horizontal', 20)}</button></div></div>
+    <div class="raw" style="position:absolute;left:20px;right:20px;bottom:24px"><button class="cta" data-act="newReel">${ic('plus', 18)} Add a reel</button></div>
+    ${POPS[S.pop] ? POPS[S.pop]() : ''}`; };
+V.paywall = () => { S.pop = 'pay'; S.screen = 'home'; return V.home(); };
+
+V.add = () => { const plat = platformOf(S.link), bad = S.link.trim() && !plat; return `<div class="raw" style="position:absolute;inset:0;background:linear-gradient(170deg,#3A3D45,#17181C 60%,#000)"></div>
+    <div class="sheetbox" style="background:var(--bg)"><div class="grab"></div>
+      <div class="row between"><div class="kick">Add a reel</div><button class="circ" data-act="go" data-arg="home" aria-label="Close">${ic('x-mark', 20)}</button></div>
+      <div class="opt sub" style="font-size:13px">On the iPhone app you tap Share, then Quiblee, inside Instagram, TikTok or YouTube. This preview cannot receive a share, so paste the reel's link.</div>
+      <label class="kick" for="link">Reel link</label><input class="field" id="link" data-input="link" data-live="1" value="${esc(S.link)}" placeholder="https://www.instagram.com/reel/..." inputmode="url" autocomplete="off" style="margin-top:-8px" aria-invalid="${!!bad}" aria-describedby="linkmsg">
+      <div id="linkmsg" class="sub" style="font-size:13px;margin-top:-8px;min-height:18px;color:${plat ? 'var(--bluet)' : 'var(--mute)'}">${plat ? plat + ' reel found.' : bad ? 'That is not a reel link from Instagram, TikTok or YouTube Shorts.' : 'Instagram, TikTok or YouTube Shorts.'}</div>
+      <label class="kick" for="note">What is it about</label><input class="field" id="note" data-input="note" data-live="1" value="${esc(S.note)}" placeholder="the hip stretch at 0:20" maxlength="60" style="margin-top:-8px">
+      <div class="sub" style="font-size:13px;margin-top:-8px">Quiblee cannot watch the video, so the plan is written from this line and your answers.</div>
+      <button class="cta" data-act="addIt" ${plat && S.note.trim().length > 2 ? '' : 'disabled'}>Save it to my map ${ic('arrow-right', 18)}</button></div>`; };
+
+V.quiz = () => { const q = S.quiz, Q = QUIZ[q.i], v = q.a[q.i], last = q.i === QUIZ.length - 1; let body, say, pose;
+  if (Q.kind === 'scale') { body = scale(v, 'qScale') + `<div class="row between sub" style="font-size:13px"><span>${Q.lo}</span><span>${Q.hi}</span></div>`; say = SCALE_SAY[v - 1]; pose = SCALE_POSE[v - 1]; }
+  else if (Q.kind === 'area') { body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${AREAS.map((a, i) => `<button class="opt${i === v ? ' on' : ''}" data-act="qPick" data-arg="${i}" aria-pressed="${i === v}" style="height:56px;font-size:17px;font-weight:800">${a[0]}</button>`).join('')}</div>`; say = AREAS[v][0] + '. Good home for it.'; pose = 'point'; }
+  else { body = `<div style="display:flex;flex-direction:column;gap:10px">${Q.opts.map((o, i) => `<button class="opt${i === v ? ' on' : ''}" data-act="qPick" data-arg="${i}" aria-pressed="${i === v}" style="height:56px;font-size:17px;font-weight:800">${o}</button>`).join('')}</div>`; say = q.i === 3 ? ['Today! Love it.', 'This week works.', 'Someday is honest.'][v] : q.i === 4 ? 'Small is good. Small gets done.' : 'I will put it there.'; pose = q.i === 3 ? ['cheer', 'proud', 'sleepy'][v] : 'think'; }
+  return `<div class="row"><button class="circ" data-act="qBack" aria-label="Back" style="background:none;margin-left:-10px">${ic('arrow-left', 22)}</button><div class="bar" role="img" aria-label="Question ${q.i + 1} of 6"><i style="width:${Math.round(100 * (q.i + 1) / 6)}%"></i></div><button class="kick" data-act="go" data-arg="home" style="min-height:44px;min-width:48px;text-align:right">Later</button></div>
+    ${note(say, pose, 104, true)}<h1 style="min-height:74px">${Q.q}</h1>
+    <div class="row" style="align-items:baseline"><div class="big">${scoreOf(q.a)}</div><div class="sub" style="font-size:14px">importance<br>${sizeOf(scoreOf(q.a))}-step plan</div></div>
+    <div class="sp"></div>${body}<button class="cta${last ? '' : ' gray'}" data-act="${last ? 'finishQuiz' : 'qNext'}">${last ? 'Write my plan' : 'Next question'} ${ic('arrow-right', 18)}</button>`; };
+
+V.writing = () => `<div class="center raw" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px"><div class="slot" data-quib="think" data-move="loop" style="width:150px;height:150px"></div><div style="font-size:26px;font-weight:900">writing your plan</div><div style="display:flex;flex-direction:column;gap:8px;align-items:center">${['Reading your answers', 'Sizing the steps', 'Placing them in your day'].map((t, i) => `<div class="kick tickrow" style="animation-delay:${0.2 + i * 0.55}s">${t}</div>`).join('')}</div><div class="bar orange" style="flex:none;width:200px"><i style="animation:fill 1.9s ease-out both"></i></div></div>`;
+
+V.plan = () => { const ri = S.open, r = S.reels[ri], n = r.steps.filter((s) => s.done).length;
+  return `<div class="row between"><button class="circ" data-act="go" data-arg="home" aria-label="Back">${ic('chevron-left', 20)}</button><div class="kick" style="color:var(--bluet)">${r.waiting ? 'Saved' : AREAS[r.area][0] + ' · importance ' + r.score}</div></div>
+    <div class="row" style="gap:16px"><div class="reel t${r.tone}" style="width:64px;height:92px">${ic('play', 22)}</div><h1 style="font-size:24px;flex:1">${esc(r.title)}</h1></div>
+    ${r.waiting ? `<div class="opt sub">This reel is saved on your map, but it has no plan yet.</div><div class="sp"></div><button class="cta orange" data-act="unlock" data-arg="${ri}">${ic('lock-closed', 18)} Unlock the plan</button>`
+      : `<div style="display:flex;flex-direction:column;gap:10px">${r.steps.map((s, i) => stepBtn(s, 'focus', ri + ':' + i)).join('')}</div>
+    <div class="opt row between" style="background:var(--deep)"><div><b style="font-size:15px">Keep it as a habit</b><div class="sub" style="font-size:12px;margin-top:2px">The last step repeats daily</div></div><button class="switch${r.habit ? ' on' : ''}" data-act="habit" role="switch" aria-checked="${r.habit}" aria-label="Keep it as a habit"><i></i></button></div>
+    <div class="sp"></div>${note(n === r.steps.length ? 'All of it. Look at you go!' : n ? 'Nice. Keep going.' : 'Small on purpose. Tap one when it is done.', n === r.steps.length ? 'cheer' : n ? 'proud' : 'idle', 84, true)}
+    <button class="cta" data-act="go" data-arg="today">See it in my day ${ic('arrow-right', 18)}</button>`}`; };
+
+V.today = () => { const t = todaySteps(), n = t.filter((x) => x.s.done).length, all = t.length && n === t.length;
+  return `<div class="row between"><button class="circ" data-act="go" data-arg="home" aria-label="Back home">${ic('chevron-down', 20)}</button><div class="kick">${new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</div></div>
+    <div class="row between" style="align-items:flex-end"><h1 style="font-size:42px">${all ? 'All done.' : 'Today'}</h1><div style="font:900 34px var(--mono);color:var(--ort)">${n}/${t.length}</div></div>
+    <div class="bar orange" style="flex:none" role="img" aria-label="${n} of ${t.length} steps done"><i style="width:${t.length ? Math.round(100 * n / t.length) : 0}%"></i></div>
+    <div style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0;padding:2px 2px 14px;margin:0 -2px">${t.map((x) => stepBtn({ t: x.s.t, when: AREAS[x.r.area][0] + ' · ' + x.s.when.split(' · ').slice(1).join(' · '), done: x.s.done }, 'check', S.reels.indexOf(x.r) + ':' + x.j)).join('') || `<div class="sub">${S.reels.some((r) => !r.waiting) ? 'Nothing left for today.' : 'Nothing planned yet. Send a reel in.'}</div>`}</div>
+    ${S.reels.some((r) => r.steps.some((s) => s.later && !s.done)) ? `<button class="ghost" data-act="bringBack">Some steps moved to tomorrow · bring them back</button>` : ''}<div class="sp"></div>${note(!t.length ? (S.reels.some((r) => !r.waiting) ? 'A clear day. See you tomorrow.' : 'An empty day. Let us fix that.') : all ? 'The whole day. I am so proud.' : n ? n + ' down. Easy.' : 'Start with the smallest one.', !t.length ? 'sleepy' : all ? 'cheer' : n ? 'proud' : 'point', 90, true)}`; };
+
+V.reels = () => `<div class="row between"><button class="circ" data-act="go" data-arg="home" aria-label="Back home">${ic('chevron-left', 20)}</button><div class="kick">My reels</div></div>
+    <h1>${S.reels.length} saved</h1>
+    <div style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;flex:1;padding:2px 2px 14px;margin:0 -2px">${S.reels.map((r, i) => `<button class="opt row" data-act="open" data-arg="${i}" style="gap:14px"><span class="reel t${r.tone}" style="width:44px;height:60px;${r.waiting ? 'background:var(--deep);color:var(--mute)' : ''}">${ic(r.waiting ? 'lock-closed' : 'play', 18)}</span><span style="flex:1;min-width:0"><b style="font-size:16px;display:block">${esc(r.title)}</b><small class="kick" style="display:block;margin-top:5px">${AREAS[r.area][0]} · ${r.waiting ? 'waiting for Plus' : r.steps.filter((s) => s.done).length + '/' + r.steps.length + ' steps'}</small></span>${ic('chevron-right', 18)}</button>`).join('') || '<div class="sub">No reels yet.</div>'}</div>
+    <button class="cta" data-act="newReel">${ic('plus', 18)} Add a reel</button>`;
+
+V.settings = () => `<div class="row between"><div class="kick">Settings</div><button class="circ" data-act="go" data-arg="home" aria-label="Close">${ic('x-mark', 20)}</button></div>
+    <div><label class="kick" for="name" style="display:block;margin-bottom:10px">Your name</label><input class="field" id="name" data-input="name" value="${esc(S.name)}" maxlength="20"></div>
+    <div class="opt row between"><div><b style="font-size:15px">A daily nudge</b><div class="sub" style="font-size:12px;margin-top:3px">${S.nudgeOn ? 'Every day at ' + clock(S.nudge) : 'Off'}</div></div><button class="switch${S.nudgeOn ? ' on' : ''}" data-act="toggle" data-arg="nudgeOn" role="switch" aria-checked="${S.nudgeOn}" aria-label="A daily nudge"><i></i></button></div>
+    <div class="opt row between"><div><b style="font-size:15px">Haptics</b><div class="sub" style="font-size:12px;margin-top:3px">Taps and thumps</div></div><button class="switch${S.haptics ? ' on' : ''}" data-act="toggle" data-arg="haptics" role="switch" aria-checked="${S.haptics}" aria-label="Haptics"><i></i></button></div>
+    <button class="opt row between" data-act="toPaywall" data-arg="settings"><div><b style="font-size:15px">${S.plus ? 'Unlimited is on' : S.free > 0 ? 'Starter is on' : 'See plans'}</b><div class="sub" style="font-size:12px;margin-top:3px">${S.plus ? 'Every reel gets a plan' : S.free > 0 ? S.free + ' plans left this month' : 'Saving is free. Plans need a pass.'}</div></div>${ic('chevron-right', 20)}</button>
+    <button class="opt row between" data-act="go" data-arg="week"><div><b style="font-size:15px">Progress</b><div class="sub" style="font-size:12px;margin-top:3px">Streak, minutes and what you acted on</div></div>${ic('chevron-right', 20)}</button>
+    <button class="opt row between" data-act="go" data-arg="widgets"><div><b style="font-size:15px">Widgets</b><div class="sub" style="font-size:12px;margin-top:3px">Three for the Home and Lock Screen</div></div>${ic('chevron-right', 20)}</button>
+    <button class="opt row between" data-act="go" data-arg="ack"><div><b style="font-size:15px">Acknowledgements</b><div class="sub" style="font-size:12px;margin-top:3px">Open-source licences</div></div>${ic('chevron-right', 20)}</button>
+    ${S.confirmErase ? `<div class="opt" role="alertdialog" aria-label="Erase everything?"><b style="font-size:16px">Erase everything?</b><div class="sub" style="font-size:13px;margin:8px 0 14px">This permanently deletes your saved reels, plans and history from this phone and from Quiblee's servers. It cannot be undone. It does not cancel a subscription: to cancel, use Manage subscription, which opens the App Store.</div><div class="row" style="gap:10px"><button class="cta gray" data-act="eraseNo" style="flex:1;height:48px">Keep everything</button><button class="cta" data-act="reset" style="flex:1;height:48px;background:var(--orange)">Erase everything</button></div></div>` : `<button class="ghost" data-act="eraseAsk" style="color:var(--ort)">${ic('arrow-path', 16)}&nbsp; Erase everything and start over</button>`}
+    <div class="kick" style="text-align:center;padding-bottom:6px">Quiblee 0.1.0 (1)</div>`;
+V.ack = () => `<div class="row between"><div class="kick">Acknowledgements</div><button class="circ" data-act="go" data-arg="settings" aria-label="Close">${ic('x-mark', 20)}</button></div>
+    <div class="opt"><b style="font-size:17px">Heroicons</b><div class="sub" style="font-size:13px;margin-top:6px">24px solid icons, used for every icon in the app. github.com/tailwindlabs/heroicons</div></div>
+    <div class="opt"><div class="kick" style="margin-bottom:10px">MIT License</div><div class="sub" style="font-size:12px;line-height:1.5">Copyright (c) Tailwind Labs, Inc.<br><br>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:<br><br>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.<br><br>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</div></div>`;
+
+V.week = () => { const r = read(), planned = S.reels.filter((x) => !x.waiting), acted = planned.filter((x) => x.steps.some((s) => s.done)).length, pct = S.reels.length ? Math.round(100 * acted / S.reels.length) : 0, mins = S.log.reduce((a, l) => a + l.m, 0), said = S.q3 !== null;
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return { l: 'SMTWTFS'[d.getDay()], n: S.log.filter((x) => x.k === dayKey(d)).length }; });
+  const habits = planned.map((x) => ({ x, ri: S.reels.indexOf(x) })).filter((h) => h.x.steps.slice(0, -1).every((s) => s.done));
+  const stat = (n, label, suf = '') => `<div class="opt" style="padding:14px 12px"><div class="big" style="font-size:34px;color:var(--txt)" data-count="${n}" data-suffix="${suf}">0</div><div class="sub" style="font-size:12px;margin-top:6px">${label}</div></div>`;
+  return `<div class="row between"><button class="circ" data-act="go" data-arg="home" aria-label="Back home">${ic('chevron-left', 20)}</button><div class="kick">Progress</div></div>
+    <div class="row" style="align-items:baseline"><div class="big" data-count="${streak()}">0</div><div class="sub">day${streak() === 1 ? '' : 's'} in a row</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${stat(S.log.length, 'steps done')}${stat(mins, 'minutes')}${stat(S.reels.length, 'reels saved')}</div>
+    <div class="opt"><div class="kick">Saved versus done</div>
+      ${said ? `<div class="row between" style="margin-top:12px"><span class="sub" style="font-size:13px">You said you act on</span><b>${r.did}%</b></div><div class="bar" style="margin-top:6px"><i style="width:0" data-to="${r.did}"></i></div>` : ''}
+      <div class="row between" style="margin-top:12px"><span class="sub" style="font-size:13px">In Quiblee so far</span><b>${pct}%</b></div><div class="bar orange" style="margin-top:6px"><i style="width:0" data-to="${pct}"></i></div>
+      <div class="sub" style="font-size:12px;margin-top:10px">${acted} of ${S.reels.length} saved reels have at least one finished step.${said ? ' The first number is your own estimate from setup.' : ''}</div></div>
+    <div class="opt"><div class="kick">Last 7 days</div><div class="row" style="gap:8px;margin-top:12px;align-items:flex-end">${days.map((d, i) => `<div class="dcol"><div class="dbar"><i style="height:${Math.min(100, d.n * 34)}%;animation-delay:${i * 0.06}s"></i></div><span class="kick"${i === 6 ? ' style="color:var(--txt)"' : ''}>${d.l}</span></div>`).join('')}</div></div>
+    <div class="opt"><div class="kick">Habits</div>${habits.length ? habits.map((h) => { const st = h.x.steps[h.x.steps.length - 1]; return `<div class="row between" style="margin-top:12px"><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${esc(st.t)}</b><span class="sub" style="font-size:12px">${AREAS[h.x.area][0]} · ${st.time}</span></span><button class="chip${st.done ? ' on' : ''}" data-act="check" data-arg="${h.ri}:${h.x.steps.length - 1}" aria-pressed="${st.done}">${st.done ? 'Done today' : 'Did it today'}</button></div>`; }).join('') : `<div class="sub" style="font-size:13px;margin-top:10px">Finish the steps of a plan and its last step moves here as a daily habit.</div>`}</div>`; };
+
+const wnode = (label, text, cls, act) => `<${act ? 'button data-act="check" data-arg="' + act + '"' : 'div'} class="wn ${cls}"><span style="opacity:.7;font:700 9px var(--mono);letter-spacing:.6px;text-transform:uppercase">${label}</span><span style="overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(text)}</span></${act ? 'button' : 'div'}>`;
+V.widgets = () => { const t = todaySteps(), x = t[0], n = t.filter((y) => y.s.done).length, r = x && x.r, ri = r ? S.reels.indexOf(r) : -1, base = r ? Math.max(0, Math.min(x.j, r.steps.length - 3)) : 0;
+  const cap = (name, size, why) => `<div><b style="font-size:16px">${name}</b><span class="kick" style="margin-left:8px">${size}</span><div class="sub" style="font-size:13px;margin-top:4px">${why}</div></div>`;
+  return `<div class="row between"><div class="kick">Widgets</div><button class="circ" data-act="go" data-arg="settings" aria-label="Close">${ic('x-mark', 20)}</button></div>
+    <div class="sub" style="font-size:14px">Three pieces of your map for the Home Screen and Lock Screen. They show your real steps from this preview.</div>
+    ${cap('Next step', 'Small', 'One step and one button, so you can finish it without opening the app.')}
+    <div class="wall"><div class="wg sm${x && x.s.done ? ' lt' : ''}"><span class="kick one">${r ? esc(r.title) : 'Quiblee'}</span><b>${x ? esc(x.s.t) : S.reels.some((y) => !y.waiting) ? 'Nothing left for today' : 'Share a reel to Quiblee'}</b><div class="sp"></div><div class="row between"><span class="kick">${x ? x.s.mins + ' min' : ''}</span>${x ? `<button class="wchk" data-act="check" data-arg="${ri}:${x.j}" aria-pressed="${x.s.done}" aria-label="Mark step done">${ic('check', 20)}</button>` : ''}</div></div></div>
+    ${cap("Today's chain", 'Medium', 'The same nodes as your map, so the widget and the app read as one thing.')}
+    <div class="wall"><div class="wg md"><div class="row between"><span class="kick one">${r ? esc(r.title) : 'Quiblee'}</span><span class="kick" style="color:var(--txt);flex:none;margin-left:8px">${n}/${t.length} today</span></div>
+      <div class="row" style="gap:5px;flex:1;min-height:0">${r ? wnode(r.platform || 'Reel', r.title, 'done', '') + r.steps.slice(base, base + 3).map((s, k) => `<span class="wlink"></span>` + wnode(s.habit ? 'Habit' : 'Step ' + (base + k + 1), s.t, s.done ? 'done' : base + k === x.j ? 'cur' : '', ri + ':' + (base + k))).join('') : `<div class="sub" style="font-size:14px">${S.reels.some((y) => !y.waiting) ? 'Nothing left for today.' : 'Your first plan shows up here as a chain.'}</div>`}</div></div></div>
+    ${cap('Lock Screen', 'Rectangular, circular, inline', "Glanceable only: the next step, your day count and today's progress.")}
+    <div class="wall" style="flex-direction:row;justify-content:center;align-items:center;gap:14px"><div class="lockw" style="flex:1;min-width:0"><span class="kick" style="color:#fff">Day ${streak()} · Quiblee</span><b style="font-size:14px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x ? esc(x.s.t) : S.reels.some((y) => !y.waiting) ? 'Nothing left for today' : 'Share a reel in'}</b></div><div class="lockw" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;font:800 16px var(--mono)">${n}/${t.length}</div></div>
+    <div class="sub" style="font-size:12px">On iPhone these are WidgetKit widgets. The check buttons work straight from the Home Screen.</div>`; };
+
+/* ---------- actions ---------- */
+const go = (name) => { S.screen = name; };
+const setDone = (ri, si, v) => { const r = S.reels[ri], st = r.steps[si], id = r.id + ':' + si; st.done = v; S.poseLine = '';
+  if (v) { S.log.push({ k: dayKey(), m: st.mins, id }); S.just = ri + ':' + si; S.react = 'spin'; buzz(r.steps.every((s) => s.done) ? H.big : H.success); }
+  else { const at = S.log.map((l) => l.id).lastIndexOf(id); if (at >= 0) S.log.splice(at, 1); buzz(H.tap); } };
+const A = {
+  go(name) { go(name); buzz(H.tap); },
+  back() { if (S.onb > 1) { S.onb--; if (S.onb === 9) S.onb = 8; S.dir = 'bwd'; buzz(H.tap); } }, next() { if (S.onb < ONB_LAST) S.onb++; buzz(H.tap); },
+  answer(arg) { const [k, v] = arg.split(':'); S[k] = +v; S.react = 'hop'; buzz(H.select); },
+  area0(i) { S.area0 = +i; S.react = 'hop'; buzz(H.select); }, slot0(i) { S.slot0 = +i; S.slot = +i; S.nudge = SLOTS[+i][2]; S.react = 'nod'; buzz(H.select); },
+  qScale(n) { S.quiz.a[S.quiz.i] = +n; buzz(H.select); }, qPick(n) { S.quiz.a[S.quiz.i] = +n; buzz(H.select); },
+  qNext() { S.quiz.i++; buzz(H.tap); }, qBack() { S.dir = 'bwd'; if (S.quiz.i > 0) S.quiz.i--; else go('home'); buzz(H.tap); },
+  enterApp() { go('home'); S.pop = 'first'; buzz(H.thud); },
+  bill(i) { S.bill = +i; buzz(H.select); }, planPick(i) { S.plan = +i; buzz(H.select); },
+  buy() { if (S.plan === 1) S.plus = true; else S.free = 10; S.pop = null; buzz(H.success); if (S.planFor !== null) A.startPlan(S.planFor); },
+  zoom(d) { const z = Math.max(0.4, Math.min(1.4, S.cam.z + d * 0.15)); S.cam.x = 196 - (196 - S.cam.x) * z / S.cam.z; S.cam.y = 426 - (426 - S.cam.y) * z / S.cam.z; S.cam.z = z; buzz(H.tick); },
+  unlock(i) { S.planFor = +i; if (canPlan()) A.startPlan(+i); else { S.pop = 'pay'; go('home'); buzz(H.warn); } },
+  startPlan(i) { const r = S.reels[i]; S.planFor = i; S.draft = { title: r.title, steps: stepsFor(r.title) }; S.quiz = { i: 0, a: [3, 3, r.area, 0, 1, S.slot] }; go('quiz'); },
+  closePaywall() { S.pop = null; buzz(H.tap); }, toPaywall() { S.planFor = null; S.pop = 'pay'; go('home'); },
+  closePop() { S.pop = null; S.focus = null; buzz(H.tap); },
+  newReel() { S.link = ''; S.note = ''; S.pop = null; go('add'); buzz(H.tap); },
+  addIt() { const plat = platformOf(S.link), note = S.note.trim(); if (!plat || note.length < 3) { buzz(H.warn); return; } const id = 'w' + Date.now(); S.reels.push({ id, title: note[0].toUpperCase() + note.slice(1), url: S.link.trim(), platform: plat, area: S.area0 || 0, score: 0, waiting: true, tone: S.reels.length % 4, steps: [] }); S.fresh = id; S.cam = null; S.pop = null; buzz(H.thud); A.unlock(S.reels.length - 1); },
+  finishQuiz() { const i = S.planFor, old = S.reels[i], r = makeReel(S.draft, S.quiz.a); r.tone = old.tone; r.url = old.url; r.platform = old.platform; S.reels[i] = r; if (!S.plus) S.free--; S.planFor = null; S.fresh = r.id; S.cam = { x: -180, y: Math.round(380 - (60 + i * GY + NH / 2) * 0.7), z: 0.7 }; go('writing'); buzz(H.tap);
+    setTimeout(() => { if (S.screen !== 'writing') return; go('home'); if (!S.firstPlan) { S.firstPlan = true; S.readyFor = i; S.pop = 'ready'; } buzz(H.success); render(); }, 2100); },
+  open(i) { S.open = +i; go('plan'); buzz(H.tap); },
+  check(arg) { const [ri, si] = arg.split(':').map(Number); setDone(ri, si, !S.reels[ri].steps[si].done); },
+  focus(arg) { const [ri, si] = arg.split(':').map(Number), st = S.reels[ri].steps[si]; S.focus = { ri, si, left: st.mins * 60, run: false }; S.pop = 'focus'; go('home'); buzz(H.pick); },
+  timer() { const f = S.focus; if (!f || f.left === 0) return; f.run = !f.run; buzz(H.tap); },
+  doneStep() { const f = S.focus, st = S.reels[f.ri].steps[f.si]; setDone(f.ri, f.si, !st.done); if (st.done) { S.doneFor = { ri: f.ri }; S.pop = 'done'; } else S.pop = null; S.focus = null; },
+  shrink() { const f = S.focus, st = S.reels[f.ri].steps[f.si]; st.small = true; st.mins = 1; st.t = 'Tiny version: ' + st.t[0].toLowerCase() + st.t.slice(1); stamp(st); f.left = 60; f.run = false; buzz(H.select); },
+  later() { const f = S.focus, st = S.reels[f.ri].steps[f.si]; st.later = true; st.label = 'Tomorrow'; stamp(st); S.pop = null; S.focus = null; buzz(H.tap); },
+  bringBack() { S.reels.forEach((r) => r.steps.forEach((s) => { if (s.later) { s.later = false; s.label = s.label0; stamp(s); } })); buzz(H.select); },
+  toWeek() { S.pop = null; S.focus = null; go('week'); },
+  habit() { const r = S.reels[S.open]; r.habit = !r.habit; buzz(H.select); }, toggle(k) { S[k] = !S[k]; buzz(H.select); },
+  eraseAsk() { S.confirmErase = true; buzz(H.warn); }, eraseNo() { S.confirmErase = false; },
+  reset() { S = fresh(); }
+};
+
+/* ---------- render, and send the mascot to his spot ---------- */
+const screenEl = document.getElementById('screen'), quib = document.getElementById('quib'), phone = document.getElementById('phone');
+let flyTimer = 0, lastX = 0;
+const act = quib.querySelector('.act');
+function playMove(m) { if (!m) return; act.className = 'act'; void act.offsetWidth; act.className = 'act m-' + m; }
+act.addEventListener('animationend', (e) => { if (e.target === act) act.className = 'act'; });
+// When nobody has touched the screen for a while he looks at the choices, or nods toward the button.
+setInterval(() => { if (Date.now() - lastTouch < 6000) return; if (act.className !== 'act' || quib.classList.contains('fly') || quib.style.opacity === '0') return; playMove(screenEl.querySelector('.cta[disabled]') ? 'lookl' : 'nod'); lastTouch = Date.now() - 2000; }, 1500);
+let lastTouch = Date.now(), splashTimer = 0;
+document.addEventListener('pointerdown', () => { lastTouch = Date.now(); });
+function placeQuib(animate, entered) {
+  const slot = screenEl.querySelector('[data-quib]');
+  if (!slot) { quib.style.opacity = 0; quib.tabIndex = -1; return; }
+  // Screens slide in, so measure his spot where it will end up, not where it is mid-slide.
+  if (entered) screenEl.classList.add('measure');
+  const a = slot.getBoundingClientRect(), b = phone.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top;
+  if (entered) screenEl.classList.remove('measure');
+  const moved = Math.abs(x - lastX) > 30 || quib.style.opacity === '0' || !quib.dataset.set;
+  const fresh0 = quib.style.opacity === '0' || !quib.dataset.set, at = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(a.width / 240).toFixed(4)})`;
+  // Coming back from hidden: jump to the spot first so he fades in there instead of sliding across.
+  if (fresh0) { quib.style.transition = 'none'; quib.style.transform = at; void quib.offsetWidth; quib.style.transition = ''; }
+  quib.dataset.set = '1'; quib.style.transform = at; quib.style.opacity = 1; quib.tabIndex = 0;
+  const pose = slot.dataset.quib;
+  if (animate && moved && !fresh0) { quib.style.setProperty('--lean', (x > lastX ? 12 : -12) + 'deg'); quib.classList.add('fly'); clearTimeout(flyTimer); flyTimer = setTimeout(() => quib.classList.remove('fly'), 620); }
+  const was = (quib.className.match(/p-(\w+)/) || [])[1];
+  quib.className = (quib.classList.contains('fly') ? 'fly ' : '') + (slot.closest('.right') ? 'flip ' : '') + 'p-' + pose; lastX = x;
+  if (was !== pose && !entered) { quib.classList.add('swap'); setTimeout(() => quib.classList.remove('swap'), 180); }
+  if (entered) playMove(slot.dataset.move); else if (S.react) playMove(S.react);
+  S.react = '';
+}
+let autoTimer = 0;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function afterRender(changed) {
+  screenEl.querySelectorAll('[data-to]').forEach((el) => { requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = el.dataset.to + '%'; })); });
+  screenEl.querySelectorAll('[data-count]').forEach((el) => { const to = +el.dataset.count, suf = el.dataset.suffix || '';
+    if (!changed || calm()) { el.textContent = to + suf; return; }
+    const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+}
+function render() {
+  if (S.screen === 'home' && !S.reels.length && S.pop !== 'pay') S.pop = 'first';
+  const key = S.screen + (S.screen === 'onb' ? S.onb : S.screen === 'quiz' ? S.quiz.i : S.screen === 'home' ? (S.pop || '') + (S.focus ? S.focus.ri + ':' + S.focus.si : '') : '');
+  const changed = key !== lastScreen, focusId = document.activeElement && document.activeElement.id;
+  screenEl.className = (['add', 'home'].includes(S.screen) ? 'sheet ' : '') + (['settings', 'ack', 'week', 'widgets'].includes(S.screen) ? 'scroll ' : '') + (changed ? 'enter ' + (S.dir || 'fwd') : '');
+  screenEl.innerHTML = V[S.screen]();
+  if (!changed && focusId && document.getElementById(focusId) && focusId !== 'quib') { const f = document.getElementById(focusId); f.focus(); if (f.setSelectionRange) f.setSelectionRange(f.value.length, f.value.length); }
+  if (changed) screenEl.scrollTop = 0;
+  lastScreen = key; S.dir = ''; S.just = ''; if (S.screen === 'home') S.fresh = '';
+  clearTimeout(splashTimer); if (S.screen === 'onb' && S.onb === 0) splashTimer = setTimeout(() => { if (S.screen === 'onb' && S.onb === 0) { S.onb = 1; render(); } }, 3500);
+  clearTimeout(autoTimer); if (S.screen === 'onb' && S.onb === 9) autoTimer = setTimeout(() => { if (S.screen === 'onb' && S.onb === 9) { S.onb = 10; buzz(H.success); render(); } }, 2800);
+  afterRender(changed);
+  requestAnimationFrame(() => placeQuib(true, changed));
+}
+// The focus timer: one tick a second while a step is running.
+setInterval(() => { const f = S.focus; if (!f || !f.run || S.pop !== 'focus') return; f.left = Math.max(0, f.left - 1);
+  const st = S.reels[f.ri].steps[f.si], el = document.getElementById('tm'), bar = document.getElementById('tmb');
+  if (el) el.textContent = mmss(f.left); if (bar) bar.style.width = Math.round(100 * (1 - f.left / (st.mins * 60))) + '%';
+  if (f.left > 0 && f.left % 60 === 0) buzz(H.tick); if (f.left === 0) { f.run = false; buzz(H.success); render(); } }, 1000);
+let drag = null, dragged = false;
+screenEl.addEventListener('pointerdown', (e) => { if (!e.target.closest('#cv')) return; drag = { x: e.clientX, y: e.clientY, cx: S.cam.x, cy: S.cam.y }; dragged = false; e.preventDefault(); });
+window.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragged && Math.hypot(dx, dy) < 6) return; dragged = true; S.cam.x = drag.cx + dx; S.cam.y = drag.cy + dy; const w = document.getElementById('world'); if (w) w.style.transform = `translate(${S.cam.x}px,${S.cam.y}px) scale(${S.cam.z})`; });
+window.addEventListener('pointerup', () => { drag = null; setTimeout(() => { dragged = false; }, 0); });
+screenEl.addEventListener('wheel', (e) => { if (!e.target.closest('#cv')) return; e.preventDefault(); A.zoom(e.deltaY < 0 ? 0.5 : -0.5); render(); }, { passive: false });
+screenEl.addEventListener('click', (e) => { if (dragged) return; const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; A[b.dataset.act](b.dataset.arg); render(); });
+screenEl.addEventListener('input', (e) => { const k = e.target.dataset.input; if (!k) return; S[k] = e.target.value; if (e.target.dataset.live) render(); });
+screenEl.addEventListener('change', (e) => { if (e.target.dataset.input === 'name') render(); });
+// Tap the mascot anywhere to change his posture.
+quib.addEventListener('click', () => { const host = (screenEl.querySelector('[data-quib]') || quib).closest('[data-act]'); if (host) { A[host.dataset.act](host.dataset.arg); render(); return; } const cur = (quib.className.match(/p-(\w+)/) || [])[1] || 'idle'; const p = POSES[(POSES.indexOf(cur) + 1) % POSES.length]; S.pose = p; S.poseLine = POSE_LINES[p]; buzz(18); render(); });
+addEventListener('resize', () => placeQuib(false));
+// On a scrolling screen he stays glued to his spot.
+screenEl.addEventListener('scroll', () => { quib.style.transition = 'none'; placeQuib(false); requestAnimationFrame(() => { quib.style.transition = ''; }); });
+// A sheet slides in, so measure the mascot's spot again once the screen has settled.
+screenEl.addEventListener('animationend', (e) => { if (e.target === screenEl || e.target.classList.contains('sheetbox') || e.target.classList.contains('popcard')) placeQuib(true); });
+setTimeout(() => placeQuib(false), 600);
+
+const hot = null;
+function start(saved) { if (saved && saved.v === fresh().v && saved.screen && V[saved.screen]) { S = Object.assign(fresh(), saved); S.pop = null; S.focus = null; S.doneFor = null; if (['writing', 'quiz', 'add', 'plan'].includes(S.screen)) S.screen = 'home'; if (S.screen === 'onb' && S.onb === 9) S.onb = 8; S.planFor = null; } try { render(); } catch (err) { console.error('Quiblee preview: saved state could not be shown, starting fresh.', err); S = fresh(); render(); } }
+if (hot && hot.snapshot) hot.snapshot(() => S);
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>

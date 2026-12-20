@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+DerivedData/
+*.xcodeproj
+xcuserdata/
+Quiblee/Resources/Supabase.plist
+supabase/.env
+supabase/.temp/
+scripts/.tools/
+
+# Packaged copy, rebuilt on demand
+quiblee-ios.zip

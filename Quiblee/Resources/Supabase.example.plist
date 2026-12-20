@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Copy this file to Supabase.plist in the same folder and fill in your project's values
+  (Supabase dashboard > Project Settings > API). The anon key is a public client key; row level
+  security protects the data. Never put the service role key here.
+  Without Supabase.plist the app runs fully on the device.
+-->
+<plist version="1.0">
+<dict>
+	<key>url</key>
+	<string>https://your-project-ref.supabase.co</string>
+	<key>anon_key</key>
+	<string>YOUR_SUPABASE_ANON_KEY</string>
+</dict>
+</plist>
