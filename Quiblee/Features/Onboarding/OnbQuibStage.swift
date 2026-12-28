@@ -59,7 +59,8 @@ struct OnbQuibSpot: View {
 }
 
 /// Quib himself, drawn at the current screen's spot. Lives in the flow's overlay, so nothing
-/// on any screen can cover him.
+/// on any screen can cover him. During the intro he stays unseen until the glass starts to
+/// open, then fades and sharpens in front of it.
 @MainActor
 struct OnbQuibStage: View {
     let marks: [OnbQuibMark]
@@ -67,6 +68,10 @@ struct OnbQuibStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var move: QMascotMove?
     @State private var plays = 0
+
+    /// How long he takes to come into focus when the intro lets him through.
+    private static let unveilSeconds = 1.8
+    private static let veilBlur: CGFloat = 12
 
     var body: some View {
         GeometryReader { proxy in
@@ -91,6 +96,11 @@ struct OnbQuibStage: View {
     private func figure(_ look: OnbQuibLook) -> some View {
         QMascot(pose: look.pose, size: look.size, facing: look.facing)
             .qMascotMove(move, trigger: plays, unit: look.size)
+            .blur(radius: model.isQuibVeiled ? Self.veilBlur : 0)
+            .opacity(model.isQuibVeiled ? 0 : 1)
+            .animation(
+                reduceMotion ? nil : .easeInOut(duration: Self.unveilSeconds), value: model.isQuibVeiled
+            )
     }
 
     private func play(_ next: QMascotMove?) {

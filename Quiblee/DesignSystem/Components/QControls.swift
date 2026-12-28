@@ -2,7 +2,7 @@ import SwiftUI
 
 // Chip, progress bar, segmented control and number ticker.
 
-/// Selectable pill chip. A selected chip takes the gray-blue gradient with ink text.
+/// Selectable pill chip. A selected chip takes the sky-blue gradient; text is ink either way.
 /// `tint` is kept so older call sites still read; every selected chip now looks the same.
 public struct QChip: View {
     private let title: String
@@ -39,7 +39,7 @@ public struct QChip: View {
             .background {
                 Capsule(style: .continuous)
                     .fill(isSelected ? QGradient.blue : QGradient.card)
-                    .shadow(color: Color.black.opacity(0.3), radius: 8, x: 0, y: 4)
+                    .shadow(color: QColor.ink.opacity(0.16), radius: 8, x: 0, y: 4)
             }
         }
         .buttonStyle(QPressableStyle(haptic: .select, pressedScale: 0.93))
@@ -51,6 +51,7 @@ public struct QChip: View {
 
 /// Filled progress bar. The fill travels by offset inside a clipped capsule, never by width.
 /// The two brand tints are painted with their gradients; any other tint is painted flat.
+/// The track is a pale blue, so it shows on a white card and on a sky.
 public struct QProgressBar: View {
     private let value: Double
     private let tint: Color
@@ -96,7 +97,8 @@ public struct QProgressBar: View {
     }
 }
 
-/// Segmented control whose light selection capsule slides between options.
+/// Segmented control: a pale blue track whose white selection capsule slides between options.
+/// Text is ink, so it reads on a frosted card and on a light sky.
 public struct QSegmented: View {
     private let options: [String]
     @Binding private var selection: Int
@@ -115,7 +117,7 @@ public struct QSegmented: View {
             }
         }
         .padding(QSpace.xs)
-        .background(Capsule(style: .continuous).fill(QColor.groundDeep))
+        .background(Capsule(style: .continuous).fill(QColor.groundDeep.opacity(0.6)))
     }
 
     private func segment(index: Int, title: String) -> some View {
@@ -136,6 +138,7 @@ public struct QSegmented: View {
                     if isSelected {
                         Capsule(style: .continuous)
                             .fill(QGradient.white)
+                            .shadow(color: QColor.ink.opacity(0.14), radius: 4, x: 0, y: 2)
                             .matchedGeometryEffect(id: "selection", in: namespace)
                     }
                 }

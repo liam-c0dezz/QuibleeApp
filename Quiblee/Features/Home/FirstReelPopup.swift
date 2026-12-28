@@ -1,9 +1,9 @@
 import SwiftUI
 import QuibleeCore
 
-/// "Send your first reel": a centred card over the dimmed map, with Quib sitting on its top
-/// edge inside a soft pulsing halo. It has no close button and no "Later", and a tap outside
-/// does nothing: it stays until the first reel exists (pasted here or shared from another app).
+/// "Send your first reel": a centred white card over the dimmed sky, with the link picture at
+/// its top. It has no close button and no "Later", and a tap outside does nothing: it stays
+/// until the first reel exists (pasted here or shared from another app).
 @MainActor
 struct FirstReelPopup: View {
     let onPaste: () -> Void
@@ -11,14 +11,13 @@ struct FirstReelPopup: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
 
-    private static let mascotSize: CGFloat = 124
-    private static let haloSize: CGFloat = 172
+    private static let artSize: CGFloat = 104
     private static let platforms = ["Instagram", "TikTok", "YouTube"]
     private static let chipBeat = 0.8
 
     var body: some View {
         ZStack {
-            QColor.groundDeep.opacity(0.62)
+            QColor.ink.opacity(0.38)
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture {}
@@ -38,14 +37,15 @@ struct FirstReelPopup: View {
 
     private var card: some View {
         VStack(spacing: QSpace.m) {
+            QArtView(.link, size: Self.artSize)
             Text("One thing to do")
-                .qText(.label, color: QColor.blueLight)
+                .qText(.label, color: QColor.blueDeep)
             Text("Send your first reel.")
                 .qText(.title)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text("Quiblee starts with one reel you saved. It lands on your map as the first node.")
+            Text("Quiblee starts with one reel you saved. It gathers in your sky as the first cloud.")
                 .qText(.body, color: QColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -60,38 +60,14 @@ struct FirstReelPopup: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, QSpace.l)
-        .padding(.top, 74)
+        .padding(.top, QSpace.l)
         .padding(.bottom, QSpace.l)
         .frame(maxWidth: .infinity)
         .background {
             RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(LinearGradient(
-                    colors: [QColor.slabRaised, QColor.ground], startPoint: .top, endPoint: .bottom
-                ))
-                .shadow(color: Color.black.opacity(0.65), radius: 35, x: 0, y: 30)
+                .fill(QGradient.white)
+                .shadow(color: QColor.ink.opacity(0.28), radius: 35, x: 0, y: 30)
         }
-        .qMascotOverlay(alignment: .top) { mascot }
-    }
-
-    /// Quib on the card's top edge, above everything, inside a soft halo.
-    private var mascot: some View {
-        ZStack {
-            Circle()
-                .fill(RadialGradient(
-                    colors: [QColor.blueLight.opacity(0.38), QColor.blueLight.opacity(0)],
-                    center: .center, startRadius: 0, endRadius: Self.haloSize / 2
-                ))
-                .frame(width: Self.haloSize, height: Self.haloSize)
-                .phaseAnimator([false, true]) { view, wide in
-                    view
-                        .scaleEffect(reduceMotion ? 1 : (wide ? 1.12 : 0.9))
-                        .opacity(reduceMotion ? 0.85 : (wide ? 1 : 0.7))
-                } animation: { _ in
-                    Animation.easeInOut(duration: 1.3)
-                }
-            QMascot(pose: .point, size: Self.mascotSize, entrance: .drop)
-        }
-        .offset(y: -Self.haloSize / 2)
     }
 
     /// The three platforms light up one after another.

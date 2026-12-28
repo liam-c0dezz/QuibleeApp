@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The three steps for sending a reel to Quiblee from another app, as numbered cards.
+/// The three steps for sending a reel to Quiblee from another app, as numbered frosted cards
+/// with ink text.
 ///
 /// 1. Tap Share on the reel. 2. Tap Share to, then Quiblee. 3. Say how much it matters, then
 /// tap Save it. Reused by the add sheet and by Today's empty state (`compact` makes it smaller).
@@ -41,7 +42,7 @@ struct ShareHowTo: View {
     private func card(_ step: Step) -> some View {
         HStack(spacing: 16) {
             Text(step.number)
-                .qText(compact ? .mono : .title, color: QColor.blueLight)
+                .qText(compact ? .mono : .title, color: QColor.blueDeep)
                 .monospacedDigit()
                 .frame(width: 42, alignment: .leading)
             VStack(alignment: .leading, spacing: QSpace.xs) {
@@ -60,7 +61,7 @@ struct ShareHowTo: View {
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(QGradient.card)
-                .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
+                .shadow(color: QColor.ink.opacity(0.12), radius: 10, x: 0, y: 5)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Step \(step.id): \(step.title). \(step.detail)")

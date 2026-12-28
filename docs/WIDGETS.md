@@ -1,11 +1,26 @@
 # Widgets
 
-Three widgets, each a small piece of the home map: a reel is a node, its plan's steps are a
-chain of nodes to its right, joined by connectors. Code: `QuibleeWidgets/`.
+Three widgets. Code: `QuibleeWidgets/`. None of this has been run on a device.
 
-No mascot, no SF Symbols. Icons are Heroicons through `QIconView` (the widget target includes
-`Quiblee/DesignSystem/Tokens`). Colours are only `QColor` / `QGradient`: black, white and gray
-gradients and the one gray-blue. Text uses Dynamic Type styles with `minimumScaleFactor`.
+## Look
+
+- **Sky behind.** The two Home Screen widgets sit on a sky gradient: the **rain** tone while a step
+  is still due today, **clear** otherwise (day done, or nothing planned). The colours repeat
+  `QSky.rain` and `QSky.clear` from the app (`WidgetSky` in `WidgetStyle.swift`).
+- **One frosted white panel** on that sky holds everything, inset 8pt from the widget's edge
+  (`widgetPanel()`; the widgets turn the system content margins off). All text is on the panel, so
+  it is always **ink**, whichever sky is behind.
+- **Sun yellow means done:** the done check, a done step node, a reached connector.
+- **Sky blue** is the step to do now and the open check button.
+- **No pictures and no mascot.** The widget target compiles only `QuibleeWidgets` and
+  `Quiblee/DesignSystem/Tokens` (see `project.yml`). The picture catalogs (`Mascot.xcassets`,
+  `Art.xcassets`) and `QSky` are not in that target, so the widgets cannot load the cloud picture
+  and do not reference it. To show it, add the catalog to the widget target in `project.yml`.
+- Icons are Heroicons through `QIconView`. Text uses Dynamic Type styles with `minimumScaleFactor`.
+- Lock Screen widgets are drawn by the system in its own colours; they set none.
+
+Contrast, as written (not measured on a device): the check mark is always ink, on sun yellow, sky
+blue or white. Text on the pale yellow, sky blue and pale blue step nodes is ink.
 
 ## Data
 
@@ -40,24 +55,25 @@ Tapping anywhere else opens the app on its home screen. The app's only URL route
 
 Shows the one thing to do now, so the person can act without opening the app.
 
-- Normal: the reel's name as a small-caps label, the next open step in bold (up to 3 lines),
-  its minutes, and a large gray-blue check button. Tapping it checks the step off.
-- Done: when every step today is done, the card turns light (`QGradient.bright`) with dark
-  text, shows "Done for today" and the last finished step, struck through, with a filled
-  check. Tapping the check un-checks it, in case it was a mistake.
-- Empty: no steps today. "Share a reel to Quiblee" and "Its plan shows up here."
+- Normal (rain sky): the reel's name as a small-caps label, the next open step in bold (up to 3
+  lines), its minutes, and a sky-blue check button. Tapping it checks the step off.
+- Done (clear sky): when every step today is done, "Done for today" and the last finished step,
+  struck through, with a sun-yellow check. Tapping the check un-checks it, in case it was a
+  mistake.
+- Empty (clear sky): no steps today. "Share a reel to Quiblee" and "Its plan shows up here."
 
 ## Today's chain (medium)
 
-Shows where the person is in their most important plan, drawn the way the map draws it.
+Shows where the person is in their most important plan.
 
 - Picks the most important reel that still has an open step today (if all are done, the most
   important reel).
-- Draws a row of up to four nodes joined by short capsule connectors: the reel node (gray tile
+- Draws a row of up to four nodes joined by short capsule connectors: the reel node (a pale tile
   with a play icon and the reel's name), then up to three of its steps in plan order, chosen so
   the current step shows with at most one finished step before it.
-- Finished nodes are light, the current one is gray-blue, later ones are dark. A connector is
-  lit when it leads to a finished or the current node.
+- A finished node is pale yellow with a sun-yellow check. The current one is sky blue with a white
+  check disc. Later ones are pale blue with a faint check. A connector is sun yellow when it leads
+  to a finished or the current node, pale blue otherwise.
 - Each step node is a button that checks the step off or back on.
 - Header: "Today's chain" and "2/5 today", counting every step today across all plans.
 - Empty: a placeholder reel node, a connector and "Share a reel to Quiblee".

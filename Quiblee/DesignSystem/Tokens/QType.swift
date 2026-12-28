@@ -100,7 +100,7 @@ public enum QTextStyle: CaseIterable {
 }
 
 private struct QSurfaceIsLightKey: EnvironmentKey {
-    static let defaultValue = false
+    static let defaultValue = true
 }
 
 public extension EnvironmentValues {

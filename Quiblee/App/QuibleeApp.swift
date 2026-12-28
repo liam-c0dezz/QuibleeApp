@@ -22,7 +22,7 @@ struct QuibleeApp: App {
             RootView()
                 .environment(app)
                 .environment(store)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
                 .tint(QColor.blue)
                 .task { await store.start(app: app, backend: backend) }
                 .onOpenURL { url in DeepLink.handle(url, app: app) }

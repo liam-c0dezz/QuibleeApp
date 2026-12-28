@@ -1,14 +1,13 @@
 import SwiftUI
 import QuibleeCore
 
-/// The first-run flow: fifteen short screens, no typing, no account, no skip. After the splash
-/// and the welcome it alternates between Quib talking in the middle of the screen and a
-/// question with Quib small in a top corner.
+/// The first-run flow: ten short slides, no typing, no account, no skip. An intro, a welcome,
+/// four questions, the forecast, how rain works, the reminder time and "Send your first reel".
+/// Each slide has its own sky.
 ///
-/// Quib is drawn once, above everything, and flies from his spot on one screen to his spot on
-/// the next (see `OnbQuibStage`). When the flow ends it saves the answers, the starting area and
-/// the time of day, then calls `AppState.completeOnboarding(name:)`; the top level view swaps
-/// to the app.
+/// Quib is drawn once, above everything, and flies from his spot on one slide to his spot on
+/// the next (see `OnbQuibStage`). When the flow ends it saves the answers and the time of day,
+/// then calls `AppState.completeOnboarding(name:)`; the top level view swaps to the app.
 @MainActor
 struct OnboardingFlow: View {
     @Environment(AppState.self) private var app
@@ -23,7 +22,7 @@ struct OnboardingFlow: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            QGround()
+            QSkyBackground(model.screen.sky)
             screen(model.screen)
                 .environment(\.onbScreen, model.screen)
                 .id(model.screen)
@@ -37,6 +36,7 @@ struct OnboardingFlow: View {
         .overlayPreferenceValue(OnbQuibMarkKey.self) { marks in
             OnbQuibStage(marks: marks)
         }
+        .environment(\.qSky, model.screen.sky)
         .environment(model)
     }
 
@@ -57,17 +57,12 @@ struct OnboardingFlow: View {
         switch screen {
         case .splash: OnbSplashScreen()
         case .welcome: OnbWelcomeScreen()
-        case .hello: OnbHelloScreen()
-        case .questionsIntro: OnbQuestionsIntroScreen()
         case .question1: OnbQuestionScreen(index: 0)
         case .question2: OnbQuestionScreen(index: 1)
-        case .weekly: OnbWeeklyScreen()
         case .question3: OnbQuestionScreen(index: 2)
         case .question4: OnbQuestionScreen(index: 3)
-        case .reading: OnbReadingScreen()
-        case .read: OnbReadScreen()
-        case .demo: OnbDemoScreen()
-        case .area: OnbAreaScreen()
+        case .forecast: OnbForecastScreen()
+        case .howRainWorks: OnbRainScreen()
         case .slot: OnbSlotScreen()
         case .ready: OnbReadyScreen(onFinish: finish)
         }
@@ -78,10 +73,6 @@ struct OnboardingFlow: View {
         QHaptics.shared.play(.reelLanded)
         if let answers = model.answers {
             app.saveOnboardingAnswers(answers)
-        }
-        if let index = model.area, OnbAreaChoice.all.indices.contains(index) {
-            let key = OnbAreaChoice.all[index].key
-            app.setStartingArea(app.areas.first { $0.key == key }?.id)
         }
         if let index = model.slot, OnbSlot.all.indices.contains(index) {
             app.setPreferredAnchor(OnbSlot.all[index].anchor)

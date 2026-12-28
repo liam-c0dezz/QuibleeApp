@@ -2,8 +2,9 @@ import SwiftUI
 import StoreKit
 import QuibleeCore
 
-/// One pass as a card: its name, what it gives, and its price from StoreKit. The selected
-/// card is white with ink text. A pass the person already has reads "Your pass" and is off.
+/// One pass as a card: its name, what it gives, and its price from StoreKit. Text is ink.
+/// The selected card has a sun-yellow outline and a pale yellow fill; the other is pale blue.
+/// A pass the person already has reads "Your pass" and is off.
 @MainActor
 struct PaywallTierCard: View {
     let name: String
@@ -15,7 +16,10 @@ struct PaywallTierCard: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var ink: Color { isSelected ? QColor.ink : QColor.textPrimary }
+    private static let radius: CGFloat = 18
+    private static let outline: CGFloat = 2.5
+    private var ink: Color { QColor.ink }
+    private var fill: Color { isSelected ? QColor.brightLight.opacity(0.5) : QColor.slabRaised }
 
     var body: some View {
         Button(action: action) {
@@ -25,7 +29,7 @@ struct PaywallTierCard: View {
                         .font(.system(.title3, weight: .black))
                         .foregroundStyle(ink)
                     Text(isCurrent ? "Your pass \u{00B7} \(detail)" : detail)
-                        .qText(.caption, color: isSelected ? QColor.ink.opacity(0.8) : QColor.textSecondary)
+                        .qText(.caption, color: QColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                         .contentTransition(.opacity)
@@ -37,9 +41,12 @@ struct PaywallTierCard: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
             .background {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(isSelected ? QGradient.white : QGradient.card)
-                    .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
+                RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
+                    .fill(fill)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
+                    .strokeBorder(isSelected ? QColor.bright : Color.clear, lineWidth: Self.outline)
             }
         }
         .buttonStyle(QPressableStyle(haptic: nil))
@@ -79,7 +86,7 @@ struct PaywallTierCard: View {
 @MainActor
 struct PaywallLoadingState: View {
     var body: some View {
-        QSlab(tone: .slab, padding: QSpace.plinthCompact) {
+        QSlab(tone: .raised, padding: QSpace.plinthCompact) {
             VStack(alignment: .leading, spacing: QSpace.xxs) {
                 Text("Asking the App Store for prices").qText(.bodyStrong)
                 Text("This takes a moment.").qText(.caption)
@@ -103,7 +110,7 @@ struct PaywallUnavailableState: View {
     }
 
     var body: some View {
-        QSlab(tone: .slab, padding: QSpace.plinthCompact) {
+        QSlab(tone: .raised, padding: QSpace.plinthCompact) {
             VStack(alignment: .leading, spacing: QSpace.s) {
                 Text("Prices did not load").qText(.bodyStrong)
                 Text(message).qText(.caption)

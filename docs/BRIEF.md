@@ -1,6 +1,15 @@
 # Quiblee iOS — shared brief (read first)
 
-Every agent on this project reads this file before doing anything. The Fable manager owns it.
+Every agent on this project reads this file before doing anything. The project manager owns it.
+
+> **Note, 2026-12-27.** The owner replaced the dark design with a light weather design. Where this
+> brief describes the look or the home screen, it is out of date: the product paragraph (the home
+> screen is now a sky map of clouds and drops), requirement 4 (the aesthetic is now skies, frosted
+> white cards, ink text and sun yellow, light mode only) and requirement 7 (illustrations are now
+> Fluent Emoji 3D pictures and the app's own cloud pictures, never drawn in code; weather words are
+> the app's vocabulary). The passes are shown as Drizzle (Starter) and Downpour (Unlimited); ids,
+> prices and limits are unchanged. `docs/DESIGN.md` and `docs/PRODUCT.md` describe the app as it is
+> now. The rest of this brief has not been rewritten.
 
 ## The product in one paragraph
 Quiblee turns saved short videos into real life. A person shares a Reel, TikTok or Short to the app.

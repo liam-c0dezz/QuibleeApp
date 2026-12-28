@@ -4,16 +4,22 @@ import QuibleeCore
 
 /// The paywall itself, used by the sheet over the map (`PaywallView`) and by onboarding.
 ///
-/// Top to bottom: "Turn reels into plans." with Quib in the corner, the line "Sending reels is
-/// free. A plan needs a pass.", a Monthly/Yearly switch, the Starter and Unlimited cards, one
-/// bright button, "Not now", and the small print with Restore, Terms and Privacy.
+/// Top to bottom: a picture (an umbrella, or a rainbow once Drizzle is used up) floating on
+/// the sky, then one frosted white sheet holding the headline "Rain needs a pass.", the
+/// supporting line, a Monthly/Yearly switch and the Drizzle and Downpour cards. Pinned under
+/// it on a white bar: one sun-yellow button, "Not now", and the small print with Restore,
+/// Terms and Privacy. No mascot. Every word sits on white, so the text is ink on any sky; the
+/// host puts the sky behind it (`PaywallView` uses dusk).
+///
+/// Drizzle and Downpour are only the names shown. Drizzle is the Starter pass (10 plans a
+/// calendar month) and Downpour the Unlimited pass; product ids, prices and limits are unchanged.
 ///
 /// In plain logic:
 /// - Every price comes from StoreKit (`displayPrice`); none is written here.
 /// - "7 days free" is shown only when the yearly Unlimited product really carries a free-trial
 ///   introductory offer the person can still use (`StoreService.trialLength(of:)`).
-/// - A Starter pass that has used this month's plans sees that said plainly, with Unlimited
-///   picked and its own Starter card marked "Your pass".
+/// - A Drizzle pass that has used this month's plans sees that said plainly, with Downpour
+///   picked and its own Drizzle card marked "Your pass".
 /// - Buying goes through `StoreService.purchase`; once plans can be written, `onUnlocked` runs.
 @MainActor
 struct PaywallContent: View {
@@ -30,7 +36,9 @@ struct PaywallContent: View {
     @State private var isRestoring = false
     @State private var didUnlock = false
 
-    private static let mascotSize: CGFloat = 92
+    private static let artSize: CGFloat = 124
+    private static let noAnswer = "The App Store did not answer. Check your connection."
+    private static let sheetRadius: CGFloat = 32
 
     init(
         context: PaywallContext,
@@ -54,34 +62,17 @@ struct PaywallContent: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: QSpace.l) {
-                header
-                if hasProducts {
-                    billingSwitch
-                        .qAppear(index: 2)
-                    tierCards
-                } else if store.isLoading {
-                    PaywallLoadingState()
-                        .transition(.opacity)
-                } else {
-                    PaywallUnavailableState(message: store.message ?? "The App Store did not answer. Check your connection.") {
-                        store.message = nil
-                        Task { await store.loadProducts() }
-                    }
-                }
+            VStack(spacing: QSpace.m) {
+                QArtView(copy.art, size: Self.artSize)
+                    .frame(maxWidth: .infinity)
+                sheet
             }
             .padding(.horizontal, QSpace.margin)
             .padding(.top, topInset)
             .padding(.bottom, QSpace.l)
-            .animation(QMotion.reduced(QMotion.settle, reduceMotion: reduceMotion), value: hasProducts)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
-        .qMascotOverlay(alignment: .topTrailing) {
-            QMascot(pose: .proud, size: Self.mascotSize, entrance: .peekTrailing, facing: .leading)
-                .padding(.trailing, QSpace.m)
-                .padding(.top, topInset - QSpace.s)
-        }
         .task { await prepare() }
         .task(id: store.unlimitedYearly?.id) { await loadTrial() }
         .onChange(of: app.canGeneratePlan) { _, canGenerate in
@@ -90,6 +81,30 @@ struct PaywallContent: View {
     }
 
     // MARK: Pieces
+
+    /// The frosted sheet: headline, supporting line, billing switch and the two passes.
+    private var sheet: some View {
+        VStack(alignment: .leading, spacing: QSpace.l) {
+            header
+            if hasProducts {
+                billingSwitch
+                    .qAppear(index: 2)
+                tierCards
+            } else if store.isLoading {
+                PaywallLoadingState()
+                    .transition(.opacity)
+            } else {
+                PaywallUnavailableState(message: store.message ?? Self.noAnswer) {
+                    store.message = nil
+                    Task { await store.loadProducts() }
+                }
+            }
+        }
+        .padding(QSpace.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .qSlabBackground(.slab, radius: Self.sheetRadius)
+        .animation(QMotion.reduced(QMotion.settle, reduceMotion: reduceMotion), value: hasProducts)
+    }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: QSpace.s) {
@@ -102,7 +117,6 @@ struct PaywallContent: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .qAppear(index: 1)
         }
-        .padding(.trailing, Self.mascotSize)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -120,7 +134,7 @@ struct PaywallContent: View {
     private var tierCards: some View {
         VStack(spacing: 12) {
             PaywallTierCard(
-                name: "Starter",
+                name: PassName.starter,
                 detail: "\(Entitlement.Tier.starterMonthlyPlans) plans a month",
                 product: product(for: .starter),
                 isSelected: tier == .starter,
@@ -129,7 +143,7 @@ struct PaywallContent: View {
             )
             .qAppear(index: 3)
             PaywallTierCard(
-                name: "Unlimited",
+                name: PassName.unlimited,
                 detail: unlimitedDetail,
                 product: product(for: .unlimited),
                 isSelected: tier == .unlimited,
@@ -142,8 +156,8 @@ struct PaywallContent: View {
     }
 
     private var unlimitedDetail: String {
-        if isYearly, let trial { return "Every reel \u{00B7} \(trial) free" }
-        return "Every reel, no cap"
+        if isYearly, let trial { return "Unlimited plans \u{00B7} \(trial) free" }
+        return "Unlimited plans, no monthly limit"
     }
 
     // MARK: Pinned actions
@@ -152,7 +166,7 @@ struct PaywallContent: View {
         VStack(spacing: QSpace.s) {
             if let message = store.message, hasProducts {
                 Text(message)
-                    .qText(.caption, color: QColor.bright)
+                    .qText(.caption, color: QColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
@@ -160,7 +174,6 @@ struct PaywallContent: View {
             QPillButton(purchaseTitle, style: .accent, haptic: .navigate) {
                 Task { await buy() }
             }
-            .shineSweep(active: selected != nil && store.purchasing == nil)
             .disabled(selected == nil || store.purchasing != nil || app.passTier == tier)
             QPillButton(copy.dismissTitle, style: .quiet, haptic: .navigate, action: onDismiss)
             PaywallSmallPrint(product: selected, trial: selectedTrial, isRestoring: isRestoring) {
@@ -170,13 +183,24 @@ struct PaywallContent: View {
         .padding(.horizontal, QSpace.margin)
         .padding(.top, QSpace.m)
         .padding(.bottom, QSpace.s)
-        .background(QColor.groundDeep.ignoresSafeArea(edges: .bottom))
+        .background { actionBar }
         .animation(QMotion.reduced(QMotion.spring, reduceMotion: reduceMotion), value: store.message)
+    }
+
+    /// The white bar the pinned buttons sit on, rounded at the top, down to the screen's edge.
+    private var actionBar: some View {
+        UnevenRoundedRectangle(
+            topLeadingRadius: Self.sheetRadius, bottomLeadingRadius: 0,
+            bottomTrailingRadius: 0, topTrailingRadius: Self.sheetRadius, style: .continuous
+        )
+        .fill(QGradient.white)
+        .shadow(color: QColor.ink.opacity(0.18), radius: 16, x: 0, y: -6)
+        .ignoresSafeArea(edges: .bottom)
     }
 
     private var purchaseTitle: String {
         if store.purchasing != nil { return "Opening the App Store" }
-        return PaywallPricing.buttonTitle(trial: selectedTrial)
+        return PaywallPricing.buttonTitle(tier: tier, trial: selectedTrial)
     }
 
     // MARK: Store
@@ -245,7 +269,7 @@ private struct PaywallSmallPrint: View {
             if let product {
                 Text(PaywallPricing.terms(for: product, trial: trial))
                     .font(.caption2)
-                    .foregroundStyle(QColor.textMuted)
+                    .foregroundStyle(QColor.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -270,7 +294,7 @@ private struct PaywallSmallPrint: View {
 
     private func link(_ title: String) -> some View {
         Text(title)
-            .qText(.caption, color: QColor.blueLight)
+            .qText(.caption, color: QColor.blueDeep)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
     }

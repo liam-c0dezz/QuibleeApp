@@ -28,7 +28,7 @@ struct StepFocusPane: View {
         return VStack(alignment: .leading, spacing: QSpace.l) {
             HStack(alignment: .center) {
                 Text(context.kicker)
-                    .qText(.label, color: QColor.blueLight)
+                    .qText(.label, color: QColor.textSecondary)
                 Spacer(minLength: QSpace.s)
                 FocusCloseButton(action: onClose)
             }
@@ -61,7 +61,7 @@ struct StepFocusPane: View {
             complete(context)
         }
         .shineSweep(active: isUp && !isDone)
-        .accessibilityHint(isDone ? "Already done today. Shows your progress." : "Checks this step off")
+        .accessibilityHint(isDone ? "Already done today. Shows what is next." : "Checks this drop off")
     }
 
     private func actions(_ context: FocusStepContext, isDone: Bool) -> some View {
@@ -86,10 +86,10 @@ struct StepFocusPane: View {
                 Spacer()
                 FocusCloseButton(action: onClose)
             }
-            Text("This step is no longer in your plan.")
+            Text("This drop is no longer in your plan.")
                 .qText(.title)
                 .fixedSize(horizontal: false, vertical: true)
-            QPillButton("Back to the map", style: .secondary, haptic: nil, action: onClose)
+            QPillButton("Back to the sky", style: .secondary, haptic: nil, action: onClose)
         }
     }
 

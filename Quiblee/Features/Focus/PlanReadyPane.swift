@@ -1,8 +1,9 @@
 import SwiftUI
 import QuibleeCore
 
-/// The first plan has just been written: "It is on your map.", the first step and why, a daily
+/// The first plan has just been written: "It is raining.", the first drop and why, a daily
 /// nudge that asks for notification permission only when switched on, and a way to start.
+/// The picture is the umbrella; Quib is not on this sheet.
 @MainActor
 struct PlanReadyPane: View {
     let reelId: UUID
@@ -14,7 +15,7 @@ struct PlanReadyPane: View {
     @State private var nudgeOn = false
     @State private var nudgeNote: String?
 
-    private static let mascotSize: CGFloat = 96
+    private static let artSize: CGFloat = 84
 
     var body: some View {
         Group {
@@ -22,10 +23,10 @@ struct PlanReadyPane: View {
                 content(plan: plan, first: first)
             } else {
                 VStack(spacing: QSpace.l) {
-                    Text("This plan is no longer on your map.")
+                    Text("This plan is no longer in your sky.")
                         .qText(.title)
                         .fixedSize(horizontal: false, vertical: true)
-                    QPillButton("See the map", style: .secondary, haptic: nil, action: onClose)
+                    QPillButton("See the sky", style: .secondary, haptic: nil, action: onClose)
                 }
             }
         }
@@ -36,29 +37,27 @@ struct PlanReadyPane: View {
         VStack(alignment: .leading, spacing: QSpace.l) {
             HStack(alignment: .bottom, spacing: QSpace.m) {
                 VStack(alignment: .leading, spacing: QSpace.xs) {
-                    Text("Plan ready \u{00B7} \(plan.steps.count) steps")
-                        .qText(.label, color: QColor.blueLight)
-                    Text("It is on your map.")
+                    Text("Plan ready \u{00B7} \(plan.steps.count) drops")
+                        .qText(.label, color: QColor.textSecondary)
+                    Text("It is raining.")
                         .qText(.title)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .qAppear(index: 0)
-                QMascot(pose: .cheer, size: Self.mascotSize, entrance: .spin, facing: .leading)
-                    .qMascotOnTop()
+                QArtView(.umbrella, size: Self.artSize)
             }
-            .zIndex(QMascotLayer.top)
             firstStepCard(first)
                 .qAppear(index: 1)
             nudgeRow
                 .qAppear(index: 2)
-            QPillButton("Start step 1 now", icon: .arrowRight, style: .primary, haptic: .navigate) {
+            QPillButton("Start drop 1 now", icon: .arrowRight, style: .primary, haptic: .navigate) {
                 onStart(first.id)
             }
             .shineSweep()
             .qAppear(index: 3)
-            QPillButton("See the map", style: .quiet, haptic: nil, action: onClose)
+            QPillButton("See the sky", style: .quiet, haptic: nil, action: onClose)
                 .qAppear(index: 4)
         }
     }
@@ -66,7 +65,7 @@ struct PlanReadyPane: View {
     private func firstStepCard(_ step: PlanStep) -> some View {
         FocusInsetCard {
             VStack(alignment: .leading, spacing: QSpace.s) {
-                Text("First step \u{00B7} \(DayPlanner.durationLabel(step.durationMinutes))")
+                Text("First drop \u{00B7} \(DayPlanner.durationLabel(step.durationMinutes))")
                     .qText(.label, color: QColor.textSecondary)
                 Text(step.title)
                     .qText(.headline)
@@ -85,7 +84,7 @@ struct PlanReadyPane: View {
                 VStack(alignment: .leading, spacing: QSpace.xxs) {
                     Text("Nudge me daily at \(DayPlanner.clock(nudgeMinute))")
                         .qText(.bodyStrong)
-                    Text("One reminder, for the next step only")
+                    Text("One forecast a day, for the next drop only")
                         .qText(.caption, color: QColor.textSecondary)
                 }
             }
@@ -93,7 +92,7 @@ struct PlanReadyPane: View {
             .accessibilityLabel("Daily nudge at \(DayPlanner.clock(nudgeMinute))")
             if let nudgeNote {
                 Text(nudgeNote)
-                    .qText(.caption, color: QColor.bright)
+                    .qText(.caption, color: QColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .transition(.opacity)
             }
@@ -102,7 +101,7 @@ struct PlanReadyPane: View {
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(QGradient.card)
-                .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
+                .shadow(color: QColor.ink.opacity(0.16), radius: 12, x: 0, y: 6)
         }
     }
 

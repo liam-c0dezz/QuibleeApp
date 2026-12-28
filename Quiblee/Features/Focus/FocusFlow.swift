@@ -16,7 +16,7 @@ struct StepFocusSheet: View {
     }
 }
 
-/// After a step is checked: progress pips, then the next step or "Plan finished."
+/// After a step is checked: progress pips, then the next drop or "Sky cleared."
 @MainActor
 struct StepDoneSheet: View {
     private let reelId: UUID
@@ -60,7 +60,7 @@ enum FocusStage: Equatable {
     }
 }
 
-/// Hosts the panes and the sheet's chrome: grab bar, gradient background, corner radius.
+/// Hosts the panes and the sheet's chrome: grab bar, clear-sky background, corner radius.
 @MainActor
 struct FocusFlow: View {
     @Environment(\.dismiss) private var dismiss
@@ -75,7 +75,7 @@ struct FocusFlow: View {
     var body: some View {
         VStack(spacing: 0) {
             Capsule(style: .continuous)
-                .fill(QColor.slabRaised)
+                .fill(QColor.ink.opacity(0.22))
                 .frame(width: 40, height: 5)
                 .padding(.top, QSpace.m)
                 .accessibilityHidden(true)

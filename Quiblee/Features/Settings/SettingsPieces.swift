@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A settings card with an optional small label above its content. Cards are separated by
-/// even space, never by lines.
+/// A frosted white settings card with ink text and an optional small label above its
+/// content. Cards are separated by even space, never by lines.
 struct SettingsCard<Content: View>: View {
     var label: String?
     let index: Int

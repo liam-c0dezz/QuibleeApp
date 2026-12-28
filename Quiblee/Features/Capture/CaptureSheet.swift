@@ -1,14 +1,16 @@
 import SwiftUI
 import QuibleeCore
 
-/// Add a reel by pasting its link and one line about it.
+/// Add a reel by pasting its link and one line about it. A sheet on a clear sky: the link
+/// picture floats at the top, the two fields are white cards with ink text, and the save
+/// button is the ink main button. No mascot.
 ///
 /// In plain logic:
 /// 1. Paste (system paste button, no clipboard prompt) or type the link. It is checked live
 ///    with `PastedLink.validate`: a line says which platform was found, or why it was refused.
 /// 2. One line, "What is it about": Quiblee cannot watch the video, so the plan is written
 ///    from this line and the answers.
-/// 3. "Save it to my map": `AppState.savePastedLink` saves it (free, with or without a pass).
+/// 3. "Save as a cloud": `AppState.savePastedLink` saves it (free, with or without a pass).
 ///    A refusal shows its message with a warning haptic and saves nothing. On success the sheet
 ///    closes and `onSaved` tells the map, which lands the reel and then asks for its plan.
 /// 4. Sharing straight from Instagram, TikTok or YouTube is explained below, folded.
@@ -34,6 +36,8 @@ struct CaptureSheet: View {
     private static let maxNote = 80
     private static let minNote = 3
     private static let fieldRadius: CGFloat = 16
+    private static let artSize: CGFloat = 96
+    private static let sky = QSky.clear
 
     private var validation: Result<ParsedReelLink, PastedLinkError> { PastedLink.validate(text) }
     private var hasText: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -67,25 +71,36 @@ struct CaptureSheet: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(QGround())
+        .qSky(Self.sky, clouds: 3)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
-        .presentationBackground(QGradient.ground)
+        .presentationBackground(Self.sky.gradient)
         .onAppear { focus = .link }
     }
 
     // MARK: Pieces
 
     private var header: some View {
-        HStack {
-            Text("Add a reel").qText(.label, color: QColor.textSecondary)
-            Spacer()
-            MapRoundButton(icon: .xMark, label: "Close", iconSize: 20) {
-                QHaptics.shared.play(.navigate)
-                dismiss()
+        VStack(alignment: .leading, spacing: QSpace.s) {
+            HStack(alignment: .top) {
+                QArtView(.link, size: Self.artSize)
+                Spacer()
+                QCircleButton(.xMark, label: "Close") { dismiss() }
             }
+            Text("Add a reel")
+                .qText(.title, color: Self.sky.onSky)
+                .accessibilityAddTraits(.isHeader)
+            Text("Saving is free. Each reel you save becomes a cloud on your sky.")
+                .qText(.body, color: Self.sky.onSky.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var fieldCard: some View {
+        RoundedRectangle(cornerRadius: Self.fieldRadius, style: .continuous)
+            .fill(QGradient.white)
+            .shadow(color: QColor.ink.opacity(0.12), radius: 10, x: 0, y: 5)
     }
 
     private var linkSection: some View {
@@ -94,7 +109,7 @@ struct CaptureSheet: View {
             linkField
                 .qShake(trigger: nudges)
             Text(linkLine)
-                .qText(.caption, color: found != nil ? QColor.blueLight : QColor.textSecondary)
+                .qText(.caption, color: found != nil ? QColor.textPrimary : QColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
                 .animation(QMotion.reduced(QMotion.spring, reduceMotion: reduceMotion), value: linkLine)
@@ -108,7 +123,7 @@ struct CaptureSheet: View {
             TextField("", text: $text, prompt: Text("instagram.com/reel/...").foregroundColor(QColor.textMuted))
                 .font(QType.body)
                 .foregroundStyle(QColor.textPrimary)
-                .tint(QColor.blueLight)
+                .tint(QColor.blueDeep)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
@@ -125,10 +140,10 @@ struct CaptureSheet: View {
             }
             .labelStyle(.titleOnly)
             .buttonBorderShape(.capsule)
-            .tint(QColor.blue)
+            .tint(QColor.ink)
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: Self.fieldRadius, style: .continuous).fill(QGradient.card))
+        .background { fieldCard }
         .onChange(of: text) { _, value in
             if value.count > PastedLink.maxLength { text = String(value.prefix(PastedLink.maxLength)) }
             refusal = nil
@@ -149,12 +164,12 @@ struct CaptureSheet: View {
             TextField("", text: $note, prompt: Text("the hip stretch at 0:20").foregroundColor(QColor.textMuted))
                 .font(QType.body)
                 .foregroundStyle(QColor.textPrimary)
-                .tint(QColor.blueLight)
+                .tint(QColor.blueDeep)
                 .submitLabel(.done)
                 .focused($focus, equals: .note)
                 .onSubmit(save)
                 .padding(16)
-                .background(RoundedRectangle(cornerRadius: Self.fieldRadius, style: .continuous).fill(QGradient.card))
+                .background { fieldCard }
                 .accessibilityLabel("What the reel is about")
                 .onChange(of: note) { _, value in
                     if value.count > Self.maxNote { note = String(value.prefix(Self.maxNote)) }
@@ -167,9 +182,9 @@ struct CaptureSheet: View {
     }
 
     private var saveButton: some View {
-        QPillButton("Save it to my map", icon: .arrowRight, style: .primary, haptic: nil, action: save)
+        QPillButton("Save as a cloud", icon: .arrowRight, style: .primary, haptic: nil, action: save)
             .opacity(isReady ? 1 : 0.5)
-            .accessibilityHint(isReady ? "Saves the reel to your map" : "Paste a reel link and say what it is about first")
+            .accessibilityHint(isReady ? "Saves the reel to your sky" : "Paste a reel link and say what it is about first")
     }
 
     private var howTo: some View {

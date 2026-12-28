@@ -1,8 +1,9 @@
 import SwiftUI
 import QuibleeCore
 
-/// Right after a step is checked: Quib (cheering when the whole plan is done, proud otherwise),
-/// "Day N · k of n", the pips filling in, then the next step or "Plan finished."
+/// Right after a step is checked: a picture (a rainbow when the whole plan is done, sun and
+/// cloud otherwise), "k of n drops", the pips filling in, then the next drop or "Sky cleared."
+/// Quib is not here: his short visit happens in the home header once this sheet has closed.
 @MainActor
 struct StepDonePane: View {
     let reelId: UUID
@@ -12,17 +13,17 @@ struct StepDonePane: View {
 
     @Environment(AppState.self) private var app
 
-    private static let mascotSize: CGFloat = 96
+    private static let artSize: CGFloat = 84
 
     var body: some View {
         if let plan = app.plan(forReel: reelId) {
             content(plan)
         } else {
             VStack(spacing: QSpace.l) {
-                Text("This plan is no longer on your map.")
+                Text("This plan is no longer in your sky.")
                     .qText(.title)
                     .fixedSize(horizontal: false, vertical: true)
-                QPillButton("Back to the map", style: .secondary, haptic: nil, action: onClose)
+                QPillButton("Back to the sky", style: .secondary, haptic: nil, action: onClose)
             }
         }
     }
@@ -36,17 +37,17 @@ struct StepDonePane: View {
             FocusPips(total: plan.steps.count, done: done)
                 .qAppear(index: 1)
             if finished || next == nil {
-                Text("The last step repeats daily now. It lives in Progress as a habit.")
+                Text("The last drop repeats daily now. It lives in Climate as a habit.")
                     .qText(.body, color: QColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .qAppear(index: 2)
-                QPillButton("See my progress", icon: .arrowRight, style: .primary, haptic: nil, action: onProgress)
+                QPillButton("See my climate", icon: .arrowRight, style: .primary, haptic: nil, action: onProgress)
                     .shineSweep()
                     .qAppear(index: 3)
             } else if let next {
                 nextCard(next, plan: plan)
                     .qAppear(index: 2)
-                QPillButton("Back to the map", style: .primary, haptic: nil, action: onClose)
+                QPillButton("Back to the sky", style: .primary, haptic: nil, action: onClose)
                     .qAppear(index: 3)
                 QPillButton("Do the next one now", icon: .arrowRight, style: .quiet, haptic: .navigate) {
                     onNext(next.id)
@@ -58,27 +59,21 @@ struct StepDonePane: View {
 
     private func header(plan: Plan, done: Int, finished: Bool) -> some View {
         HStack(alignment: .bottom, spacing: QSpace.m) {
-            QMascot(
-                pose: finished ? .cheer : .proud,
-                size: Self.mascotSize,
-                entrance: finished ? .spin : .hop
-            )
-            .qMascotOnTop()
+            QArtView(finished ? .rainbow : .sunCloud, size: Self.artSize)
             VStack(alignment: .leading, spacing: QSpace.xs) {
-                Text("Day \(max(app.weekProgress.streak, 1)) \u{00B7} \(done) of \(plan.steps.count)")
-                    .qText(.label, color: QColor.blueLight)
-                Text(finished ? "Plan finished." : "Step done.")
+                Text("\(done) of \(plan.steps.count) drops")
+                    .qText(.label, color: QColor.textSecondary)
+                Text(finished ? "Sky cleared." : "Drop done.")
                     .qText(.title)
                     .accessibilityAddTraits(.isHeader)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .qAppear(index: 0)
             QIconView(.checkCircle, size: 26)
-                .foregroundStyle(QColor.blueLight)
+                .foregroundStyle(QColor.ink)
                 .qPopIn(delay: 0.35)
                 .accessibilityHidden(true)
         }
-        .zIndex(QMascotLayer.top)
     }
 
     private func nextCard(_ step: PlanStep, plan: Plan) -> some View {

@@ -1,32 +1,37 @@
 import SwiftUI
 import QuibleeCore
 
-/// The live read-out in the quiz: how much this reel matters (0 to 100) as a big bright number,
-/// and the size of plan that score leads to, in words. Both change while the person answers:
-/// the number counts to its new value, the plan size slides in from below.
+/// The live read-out in the quiz, on a frosted card: how much this reel matters (0 to 100) as
+/// a big ink number over a sun-yellow bar, and the size of plan that score leads to, in words.
+/// Both change while the person answers: the number rolls to its new value, the bar fills and
+/// the plan size slides in from below.
 struct QuizMeter: View {
     let importance: Int
     let intensity: PlanIntensity
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let countSeconds = 0.45
+    private static let fullScore = 100.0
 
     private var planSize: String {
         "\(LocalPlanGenerator.stepCount(for: intensity))-step plan"
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: QSpace.m) {
-            CountingNumber(value: Double(importance), style: .numeral, color: QColor.bright)
-                .animation(reduceMotion ? nil : .easeOut(duration: Self.countSeconds), value: importance)
-            VStack(alignment: .leading, spacing: QSpace.xxs) {
-                Text("importance")
-                Text(planSize)
-                    .qSlideSwap(intensity, from: .bottom)
+        VStack(alignment: .leading, spacing: QSpace.s) {
+            HStack(alignment: .firstTextBaseline, spacing: QSpace.m) {
+                QNumberTicker(importance, style: .numeral, color: QColor.ink, haptic: false)
+                VStack(alignment: .leading, spacing: QSpace.xxs) {
+                    Text("importance")
+                    Text(planSize)
+                        .qSlideSwap(intensity, from: .bottom)
+                }
+                .qText(.caption, color: QColor.textSecondary)
             }
-            .qText(.caption, color: QColor.textSecondary)
+            QProgressBar(value: Double(importance) / Self.fullScore, tint: QColor.bright, height: 12)
+                .accessibilityHidden(true)
         }
+        .padding(QSpace.plinthCompact)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .qSlabBackground(.slab)
         .qJelly(trigger: intensity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Importance \(importance) of 100. It gets a \(planSize).")

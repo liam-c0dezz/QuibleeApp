@@ -1,12 +1,14 @@
 import SwiftUI
 import QuibleeCore
 
-/// The map's dark dotted canvas. Drag pans, pinch zooms, a double tap fits everything.
+/// The sky the map floats on. Drag pans, pinch zooms, a double tap fits everything.
+/// The sky itself stays still while the map moves, and follows `sky`.
 ///
 /// Node taps that end a pan are ignored, so moving the map never opens a node by accident.
 @MainActor
 struct MindMapCanvas: View {
     let layout: MindMapLayout
+    let sky: QSky
     @Binding var camera: MindMapCamera?
     let landingId: UUID?
     let areaTitle: (Reel) -> String?
@@ -19,13 +21,15 @@ struct MindMapCanvas: View {
     @State private var lastMove = Date.distantPast
 
     private static let tapQuietTime: TimeInterval = 0.3
+    /// Few clouds behind the map, so they are not mistaken for saved reels.
+    private static let backgroundClouds = 2
 
     var body: some View {
         GeometryReader { proxy in
             let viewport = proxy.size
             let current = camera ?? MindMapCamera.initial(content: layout.size, viewport: viewport)
             ZStack(alignment: .topLeading) {
-                MindMapDots()
+                Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture(count: 2) { fit(viewport: viewport) }
                     .accessibilityHidden(true)
@@ -43,9 +47,10 @@ struct MindMapCanvas: View {
                 if camera == nil { camera = current }
             }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Your map")
+            .accessibilityLabel("Your sky")
             .accessibilityAction(named: "Fit everything") { fit(viewport: viewport) }
         }
+        .qSky(sky, clouds: Self.backgroundClouds)
     }
 
     private var world: some View {
@@ -126,33 +131,5 @@ struct MindMapCanvas: View {
     private func isLanding(_ node: MindMapLayout.Node) -> Bool {
         guard let landingId, let reel = reel(of: node) else { return false }
         return reel.id == landingId
-    }
-}
-
-/// The dot grid behind the map. It stays still while the map moves, like a sheet of paper.
-private struct MindMapDots: View {
-    private static let spacing: CGFloat = 22
-    private static let dot: CGFloat = 2.4
-
-    var body: some View {
-        GeometryReader { proxy in
-            let columns = Int(proxy.size.width / Self.spacing) + 1
-            let rows = Int(proxy.size.height / Self.spacing) + 1
-            VStack(spacing: 0) {
-                ForEach(0..<rows, id: \.self) { _ in
-                    HStack(spacing: 0) {
-                        ForEach(0..<columns, id: \.self) { _ in
-                            Circle()
-                                .fill(QColor.brightLight.opacity(0.09))
-                                .frame(width: Self.dot, height: Self.dot)
-                                .frame(width: Self.spacing, height: Self.spacing)
-                        }
-                    }
-                }
-            }
-            .drawingGroup()
-        }
-        .background(QColor.groundDeep)
-        .ignoresSafeArea()
     }
 }

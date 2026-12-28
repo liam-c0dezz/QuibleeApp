@@ -1,62 +1,48 @@
 import SwiftUI
 import QuibleeCore
 
-/// The curved connector between two nodes: exits one node to the right and enters the next
-/// from the left. This is a wire on a diagram, not an illustration.
+/// The rain line between two nodes: it leaves the bottom of one and falls to the top of the
+/// next. This is a connector on a map, not an illustration.
 struct MindMapWireShape: Shape {
     let from: CGPoint
     let to: CGPoint
 
-    private static let pull: CGFloat = 60
-
     func path(in rect: CGRect) -> Path {
+        let pull = (to.y - from.y) / 2
         var path = Path()
         path.move(to: from)
         path.addCurve(
             to: to,
-            control1: CGPoint(x: from.x + Self.pull, y: from.y),
-            control2: CGPoint(x: to.x - Self.pull, y: to.y)
+            control1: CGPoint(x: from.x, y: from.y + pull),
+            control2: CGPoint(x: to.x, y: to.y - pull)
         )
         return path
     }
 }
 
-/// One connector with its two end dots. It draws itself in when it appears; a finished step's
-/// connector is gray-blue and carries a slow flowing dash.
+/// One rain line: soft, light and dashed. It draws itself in when it appears. The line into a
+/// finished drop turns sun yellow, and its dashes fall slowly (still with Reduce Motion).
 @MainActor
 struct MindMapWireView: View {
     let wire: MindMapLayout.Wire
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.qSky) private var sky
     @State private var drawn: CGFloat = 0
 
     private static let lineWidth: CGFloat = 3
-    private static let dotSize: CGFloat = 10
     private static let flowPeriod = 1.6
-    private static let dash: [CGFloat] = [4, 16]
+    private static let dash: [CGFloat] = [2, 9]
 
     var body: some View {
         let shape = MindMapWireShape(from: wire.from, to: wire.to)
-        let tint = wire.isHot ? QColor.blueLight : QColor.textMuted
-        ZStack(alignment: .topLeading) {
-            shape
-                .trim(from: 0, to: drawn)
-                .stroke(tint, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+        Group {
             if wire.isHot && !reduceMotion {
                 TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
-                    shape
-                        .trim(from: 0, to: drawn)
-                        .stroke(
-                            QColor.white.opacity(0.75),
-                            style: StrokeStyle(
-                                lineWidth: Self.lineWidth, lineCap: .round,
-                                dash: Self.dash, dashPhase: Self.phase(at: timeline.date)
-                            )
-                        )
+                    line(shape, phase: Self.phase(at: timeline.date))
                 }
+            } else {
+                line(shape, phase: 0)
             }
-            dot(at: wire.from, tint: tint)
-            dot(at: wire.to, tint: tint)
-                .opacity(drawn > 0.95 ? 1 : 0)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -64,11 +50,19 @@ struct MindMapWireView: View {
         .animation(QMotion.reduced(QMotion.spring, reduceMotion: reduceMotion), value: wire.isHot)
     }
 
-    private func dot(at point: CGPoint, tint: Color) -> some View {
-        Circle()
-            .fill(wire.isHot ? tint : QColor.mist)
-            .frame(width: Self.dotSize, height: Self.dotSize)
-            .position(point)
+    private func line(_ shape: MindMapWireShape, phase: CGFloat) -> some View {
+        shape
+            .trim(from: 0, to: drawn)
+            .stroke(
+                tint,
+                style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round, dash: Self.dash, dashPhase: phase)
+            )
+    }
+
+    /// White on a dark sky; a soft blue on a light one, where white would not show.
+    private var tint: Color {
+        if wire.isHot { return QColor.bright }
+        return sky.isDark ? Color.white.opacity(0.75) : QColor.blueDeep.opacity(0.45)
     }
 
     private func draw() {
@@ -80,7 +74,7 @@ struct MindMapWireView: View {
         withAnimation(.easeOut(duration: 0.7).delay(delay)) { drawn = 1 }
     }
 
-    /// The dash moves backwards along the wire, so it seems to flow from left to right.
+    /// The dashes move along the line, so they seem to fall from the cloud.
     private static func phase(at date: Date) -> CGFloat {
         let cycle = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: flowPeriod) / flowPeriod
         let length = dash.reduce(0, +)

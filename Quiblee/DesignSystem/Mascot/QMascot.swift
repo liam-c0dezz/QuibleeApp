@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Quib, the blue Quiblee character, drawn from one whole high-definition picture per pose.
+/// Quib, the Quiblee cloud, shown as one whole picture per pose.
 ///
 /// What he does:
 /// - changing `pose` crossfades to the new picture and gives a quick squash;
@@ -11,14 +11,14 @@ import SwiftUI
 /// He sits above his siblings (`QMascotLayer.top`) and is hidden from VoiceOver: he is
 /// decoration. Wrap him in a `Button` with its own label when he is tappable.
 ///
-/// - `size`: his width in points. The artwork is square, so he is as tall as he is wide.
+/// - `size`: his width in points. He is about two thirds as tall as he is wide.
 /// - `entrance`: a move he plays once when he appears.
 /// - `lookAt`: a point in his own coordinate space (origin top-leading). He leans toward it.
 /// - `facing`: the artwork faces the trailing side; pass `.leading` when he stands on the
 ///   trailing side of what he talks about, so he faces inward.
 public struct QMascot: View {
     /// Height of the artwork for each point of width.
-    public static let aspect: CGFloat = 1
+    public static let aspect: CGFloat = 464.0 / 704.0
 
     private let pose: QMascotPose
     private let size: CGFloat

@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import StoreKit
 import QuibleeCore
 
@@ -8,29 +8,52 @@ enum PaywallLinks {
     static let privacy = URL(string: "https://quiblee.app/privacy")
 }
 
+/// The names the two passes are shown under. Only the words on screen changed: the product
+/// ids, the prices and the limits are the approved ones (`ProductCatalog`, `Entitlement.Tier`).
+/// Starter (10 plans a calendar month) is shown as Drizzle; Unlimited is shown as Downpour.
+enum PassName {
+    static let starter = "Drizzle"
+    static let unlimited = "Downpour"
+
+    /// The shown name of a tier. The free tier has no pass, so it has no name.
+    static func name(for tier: Entitlement.Tier) -> String? {
+        switch tier {
+        case .starter: return starter
+        case .unlimited: return unlimited
+        case .free: return nil
+        }
+    }
+}
+
 /// Headline and supporting line for why the paywall is shown.
 ///
-/// - A Starter pass that has used this month's plans: says so, and points at Unlimited.
+/// - A Drizzle pass that has used this month's plans: says so, and points at Downpour.
 /// - Otherwise: saving reels is free, a plan needs a pass. When a reel is waiting, it says the
-///   reel is already saved on the map.
+///   reel is already saved as a cloud.
 struct PaywallCopy {
     let headline: String
     let subhead: String
+    /// The picture above the sheet: an umbrella by default, a rainbow once Drizzle is used up.
+    let art: QArt
     let dismissTitle = "Not now"
 
     init(context: PaywallContext, lock: PlanLockReason?) {
         let limit = Entitlement.Tier.starterMonthlyPlans
         let savedLine: String
         switch context {
-        case .allowanceReached, .waitingReel: savedLine = "Your reel is saved on the map. "
+        case .allowanceReached, .waitingReel: savedLine = "Your reel is saved as a cloud. "
         case .onboarding, .settings: savedLine = ""
         }
         if lock == .monthlyLimit {
-            headline = "You have used this month's \(limit) plans."
-            subhead = savedLine + "Unlimited turns every reel into a plan. Starter plans come back on the 1st."
+            headline = "\(PassName.starter) has rained its \(limit) plans this month."
+            subhead = savedLine + "\(PassName.unlimited) has no monthly limit. "
+                + "\(PassName.starter) plans come back on the 1st."
+            art = .rainbow
         } else {
-            headline = "Turn reels into plans."
-            subhead = savedLine + "Sending reels is free. A plan needs a pass."
+            headline = "Rain needs a pass."
+            subhead = savedLine + "Saving reels is free: each one becomes a cloud. "
+                + "A pass turns a cloud into a plan."
+            art = .umbrella
         }
     }
 }
@@ -61,15 +84,17 @@ enum PaywallPricing {
     /// The pass's name for a product.
     static func passName(_ product: Product) -> String {
         switch ProductCatalog.tier(forProduct: product.id) {
-        case .starter: return "Starter"
-        case .unlimited: return "Unlimited"
+        case .starter: return PassName.starter
+        case .unlimited: return PassName.unlimited
         case .free, .none: return product.displayName
         }
     }
 
-    /// The purchase button's words: the trial when there is one, otherwise "Continue".
-    static func buttonTitle(trial: String?) -> String {
-        trial.map { "Start \($0) free" } ?? "Continue"
+    /// The purchase button's words: the trial when there is one, otherwise "Start Drizzle"
+    /// or "Start Downpour".
+    static func buttonTitle(tier: Entitlement.Tier, trial: String?) -> String {
+        if let trial { return "Start \(trial) free" }
+        return PassName.name(for: tier).map { "Start \($0)" } ?? "Continue"
     }
 
     /// The auto-renew statement required next to the purchase button.

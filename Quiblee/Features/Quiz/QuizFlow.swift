@@ -1,7 +1,11 @@
 import SwiftUI
 import QuibleeCore
 
-/// The importance quiz, shown as a full-screen cover for one reel.
+/// The importance quiz ("how heavy is this cloud"), shown as a full-screen cover for one reel.
+///
+/// It sits on a light overcast sky while the questions are asked and turns to a rain sky while
+/// the plan is written (a plan is the rain that falls from a cloud). Answers are frosted cards;
+/// the picked one is sky blue. The scoring and the questions are unchanged.
 ///
 /// In plain logic:
 /// 1. If the reel has no caption and no note, ask for one line first (optional).
@@ -10,7 +14,7 @@ import QuibleeCore
 /// 3. While answering, the importance number counts to its new value and the plan size
 ///    changes, with one line of text answering each pick. No mascot here.
 /// 4. After the last question, `AppState.submitQuiz` asks for the plan while the "writing your
-///    plan" moment plays (Quib thinks there). Then one of three things happens:
+///    plan" moment plays (a cloud under rain). Then one of three things happens:
 ///    - a plan came back: the quiz closes and the map shows the new steps. The map opens the
 ///      plan-ready sheet after the first plan ever (it watches `freshPlanReelId`);
 ///    - the pass refused it (`PlanLockReason`): no plan is shown. AppState has kept the reel
@@ -49,10 +53,11 @@ struct QuizFlow: View {
     private var result: QuizResult { QuizScoring.score(answers) }
     private var reel: Reel? { app.reel(id: reelId) }
     private var lowestPage: Int { askedForNote ? -1 : 0 }
+    private var sky: QSky { stage == .writing ? .rain : .overcast }
 
     var body: some View {
         ZStack {
-            QGround()
+            QSkyBackground(sky, clouds: 4)
             switch stage {
             case .asking:
                 asking
@@ -62,6 +67,7 @@ struct QuizFlow: View {
                     .transition(.opacity)
             }
         }
+        .environment(\.qSky, sky)
         .qAnimation(QMotion.monument, value: stage, reduceMotion: reduceMotion)
         .onAppear(perform: start)
     }
@@ -93,11 +99,11 @@ struct QuizFlow: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: QSpace.l) {
                     Text(QuizVoice.line(for: question, answer: answer, areaTitle: areaTitle(at: answer)))
-                        .qText(.body, color: QColor.textSecondary)
+                        .qText(.bodyStrong, color: sky.onSky.opacity(0.75))
                         .fixedSize(horizontal: false, vertical: true)
                         .qSlideSwap(answer, from: .bottom)
                     Text(question.prompt)
-                        .qText(.title, color: QColor.textPrimary)
+                        .qText(.title, color: sky.onSky)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(minHeight: 74, alignment: .topLeading)
                     QuizMeter(importance: result.importance, intensity: result.intensity)
@@ -115,7 +121,10 @@ struct QuizFlow: View {
                 Text(failure)
                     .qText(.caption, color: QColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .padding(QSpace.m)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .qSlabBackground(.slab, radius: 16)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
             }
             QPillButton(
                 isLast ? (failure == nil ? "Write my plan" : "Try again") : "Next question", icon: .arrowRight,
@@ -265,28 +274,23 @@ struct QuizFlow: View {
     }
 }
 
-/// Back, the progress bar that fills from question to question, and "Later".
+/// Back, the sun-yellow progress bar that fills from question to question, and "Later".
 private struct QuizTopBar: View {
     let page: Int
     let count: Int
     let onBack: () -> Void
     let onLater: () -> Void
 
+    @Environment(\.qSky) private var sky
+
     var body: some View {
         HStack(spacing: QSpace.m) {
-            Button(action: onBack) {
-                QIconView(.arrowLeft, size: 22)
-                    .foregroundStyle(QColor.textPrimary)
-                    .frame(width: 44, height: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(QPressableStyle(haptic: .navigate, pressedScale: 0.9))
-            .accessibilityLabel("Back")
-            QProgressBar(value: Double(max(page, -1) + 1) / Double(max(count, 1)), tint: QColor.blue)
+            QCircleButton(.arrowLeft, label: "Back", action: onBack)
+            QProgressBar(value: Double(max(page, -1) + 1) / Double(max(count, 1)), tint: QColor.bright)
                 .accessibilityLabel(page < 0 ? "Before the questions" : "Question \(page + 1) of \(count)")
             Button(action: onLater) {
                 Text("Later")
-                    .qText(.label, color: QColor.textSecondary)
+                    .qText(.label, color: sky.onSky.opacity(0.8))
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }

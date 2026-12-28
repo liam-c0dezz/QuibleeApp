@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The paywall as a bottom sheet over the map. "Not now" and a swipe down both close it; the
-/// reel stays saved and locked on the map. `onUnlocked` runs once plans can be written.
+/// The paywall as a sheet over the sky map, on a dusk sky. "Not now" and a swipe down both
+/// close it; the reel stays saved as a cloud. `onUnlocked` runs once plans can be written.
 @MainActor
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     private let context: PaywallContext
     private let onUnlocked: () -> Void
+
+    private static let sky = QSky.dusk
 
     init(context: PaywallContext, onUnlocked: @escaping () -> Void = {}) {
         self.context = context
@@ -23,10 +25,10 @@ struct PaywallView: View {
                 dismiss()
             }
         )
-        .background(QGround())
+        .qSky(Self.sky, clouds: 4)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
-        .presentationBackground(QGradient.ground)
+        .presentationBackground(Self.sky.gradient)
     }
 }

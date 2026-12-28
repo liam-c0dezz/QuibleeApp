@@ -7,14 +7,15 @@ App Review. Items in square brackets are for you to fill in.
 
 | Item | Where | Note |
 |---|---|---|
-| App icon (1024 px, no transparency) | `Quiblee/Resources/Assets.xcassets/AppIcon.appiconset` | Built from the landing-page screenshot of Quib, so it is soft. Replace with the original artwork. |
-| Launch screen colour | `LaunchBackground` colour in the same catalog, wired in `project.yml` | Plain dark background, no logo. |
+| App icon (1024 px, no transparency) | `Quiblee/Resources/Assets.xcassets/AppIcon.appiconset` | Quib, the cloud, on a blue sky. Check how it looks at small sizes on a device. |
+| Launch screen colour | `LaunchBackground` colour in the same catalog, wired in `project.yml` | Plain light blue (#DCE8F7), no logo. |
+| Light mode only | `UIUserInterfaceStyle: Light` in `project.yml` | The app has no dark theme. |
 | Privacy manifests | `Quiblee/Resources/PrivacyInfo.xcprivacy`, `QuibleeShare/`, `QuibleeWidgets/` | No tracking. Declares UserDefaults (reason CA92.1) and, for the app, user ID, other user content and purchase history, all for app functionality. |
 | Export compliance | `ITSAppUsesNonExemptEncryption: false` in `project.yml` | The app only uses HTTPS. |
 | Subscription terms on the paywall | `Quiblee/Features/Paywall/` | Price, period, trial and auto-renew text come from StoreKit; Restore, Terms and Privacy links are shown. "Not now" always closes it. |
 | Restore purchases and Manage subscription | Settings and paywall | |
 | Erase my data | Settings, "Erase everything and start over" | Deletes from the phone and from the server (`delete-account` function). |
-| Open-source notice | Settings, Acknowledgements | Heroicons, MIT. |
+| Open-source notices | Settings, Acknowledgements | Heroicons (icons) and Fluent Emoji (illustrations), both MIT. Full text in `docs/THIRD_PARTY.md`. |
 | No unused capabilities | `project.yml` | Sign in with Apple was declared but never built, so it is removed. |
 
 ## 2. What only you can do, in order
@@ -33,6 +34,9 @@ App Review. Items in square brackets are for you to fill in.
    - `quiblee_starter_yearly`: Starter, $29.99 a year
    - `quiblee_unlimited_monthly`: Unlimited, $7.99 a month
    - `quiblee_unlimited_yearly`: Unlimited, $39.99 a year, 7-day free trial as an introductory offer
+   The app shows Starter as **Drizzle** and Unlimited as **Downpour**. The ids above do not change.
+   Enter Drizzle and Downpour as the products' display names in App Store Connect, so the name on
+   Apple's purchase sheet matches the name on the paywall.
    Put Unlimited above Starter in the group's ranking, so a change between them is an upgrade or a
    downgrade. Check the exact ids against `ProductCatalog` in
    `QuibleeCore/Sources/QuibleeCore/ProductCatalog.swift`. Test purchase, restore and expiry with a
@@ -44,8 +48,8 @@ App Review. Items in square brackets are for you to fill in.
 6. **Publish the two web pages** the app links to: `https://quiblee.app/privacy` and
    `https://quiblee.app/terms`. Drafts are in `docs/legal/`. App Review opens these links.
 7. **Screenshots.** Take them from the simulator (6.9-inch iPhone is required; 6.5-inch is
-   accepted as well). Suggested set: the map with a few reels and their steps, the importance quiz,
-   a plan, the step focus timer, Progress, the widgets.
+   accepted as well). Suggested set: the sky map with a few clouds and their drops, the importance
+   quiz, a plan, the step focus timer, Drift, Climate, the widgets.
 8. **TestFlight** with a few people from the waitlist before you submit for review.
 
 ## 3. Listing text (draft)
@@ -61,20 +65,20 @@ App Review. Items in square brackets are for you to fill in.
 
   Quiblee gives those saves somewhere to go.
 
-  • Share a reel, TikTok or Short to Quiblee from the share sheet. It lands on your map.
+  • Share a reel, TikTok or Short to Quiblee from the share sheet. It becomes a cloud on your sky.
   • Answer six quick questions about how much it matters to you.
-  • Get a small plan: a first step for today, then the next ones, placed in your day.
+  • The cloud rains a small plan: a first step for today, then the next ones, placed in your day.
   • Focus on one step with a timer, make it smaller on a hard day, or move it to tomorrow.
-  • The last step becomes a daily habit. See your streak and what you actually did in Progress.
+  • The last step becomes a daily habit. See what you actually did this week in Climate.
   • Widgets for the Home Screen and Lock Screen.
 
   Quiblee never watches or downloads the video. It only keeps the link and what you tell it.
 
   Free: save as many reels as you like.
-  Starter: 10 plans a month.
-  Unlimited: a plan for every reel you save.
+  Drizzle: 10 plans a month.
+  Downpour: a plan for every reel you save.
 
-  Starter and Unlimited are auto-renewing subscriptions, billed monthly or yearly. Payment is
+  Drizzle and Downpour are auto-renewing subscriptions, billed monthly or yearly. Payment is
   charged to your Apple Account. They renew unless cancelled at least 24 hours before the end of
   the period. Manage or cancel in your App Store account settings.
 
@@ -99,7 +103,7 @@ purpose "App Functionality":
 |---|---|
 | Identifiers: User ID | The anonymous account id Supabase creates |
 | User Content: Other User Content | Reel links, your notes, quiz answers, plans and check-offs |
-| Purchases: Purchase History | Which pass (Starter or Unlimited) is active and when it ends |
+| Purchases: Purchase History | Which pass (Starter or Unlimited, shown as Drizzle or Downpour) is active and when it ends |
 
 No name, email, contacts, location, photos, advertising data or analytics are collected.
 
@@ -112,8 +116,9 @@ No name, email, contacts, location, photos, advertising data or analytics are co
   Quiblee turns a saved short video link into a small personal plan. No account or sign-in is
   needed. To test: complete the onboarding (about a minute), then paste any Instagram, TikTok or
   YouTube Shorts link in the "Send your first reel" window, or share one to Quiblee from those apps.
-  Saving reels is free. Tapping the locked node after a reel asks for a plan, which needs a
-  Starter or Unlimited subscription; the paywall that opens can be closed with "Not now". The app
+  Saving reels is free; each saved reel shows as a cloud. Tapping "Make it rain" under a cloud
+  asks for a plan, which needs a Drizzle or Downpour subscription; the paywall that opens can be
+  closed with "Not now". The app
   stores only the link and the person's answers; it does not download or display the video. Data
   can be erased in Settings > Erase everything and start over.
 
@@ -126,5 +131,6 @@ No name, email, contacts, location, photos, advertising data or analytics are co
 | Privacy and Terms links that do not open | You must publish the two pages. |
 | Declared capability that is not used | Sign in with Apple removed. |
 | No way to delete server data | Erase in Settings deletes it. |
-| Low-quality or placeholder artwork | The icon and Quib come from a screenshot. Replace with the originals. |
-| Minimum functionality | Saving reels and the map work without paying; plans, and so steps and habits, need a pass. Worth checking that App Review accepts this. |
+| Low-quality or placeholder artwork | The icon and Quib are stored pictures of the cloud; the illustrations are Fluent Emoji 3D images (MIT). None has been seen on a device. |
+| Third-party artwork without its licence | Both MIT notices are shown in Settings > Acknowledgements. |
+| Minimum functionality | Saving reels and the sky map work without paying; plans, and so steps and habits, need a pass. Worth checking that App Review accepts this. |

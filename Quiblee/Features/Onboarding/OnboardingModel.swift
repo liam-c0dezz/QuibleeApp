@@ -2,26 +2,40 @@ import Foundation
 import Observation
 import QuibleeCore
 
-/// The fifteen onboarding screens, in the order the person sees them. After the splash and the
-/// welcome they alternate between a "talk" (Quib large in the middle with one line) and a
-/// "question" (Quib small in a top corner with the choices under him).
+/// The ten onboarding slides, in the order the person sees them: the intro, the welcome, four
+/// questions, the forecast, how rain works, the reminder time and "Send your first reel".
 enum OnbScreen: Int, CaseIterable {
-    case splash, welcome, hello, questionsIntro, question1, question2, weekly
-    case question3, question4, reading, read, demo, area, slot, ready
+    case splash, welcome, question1, question2, question3, question4
+    case forecast, howRainWorks, slot, ready
 
-    /// The first screen with the back arrow and the progress bar.
-    static let firstWithHeader = OnbScreen.hello
+    /// The first slide with the back arrow and the progress bar.
+    static let firstWithHeader = OnbScreen.question1
 
     var showsHeader: Bool { rawValue >= Self.firstWithHeader.rawValue }
 
-    /// How far through the flow this screen is, from 0 on the welcome to 1 on the last screen.
+    /// How far through the flow this slide is, from 0 on the intro to 1 on the last slide.
     var progress: Double {
-        let span = Double(Self.ready.rawValue - Self.welcome.rawValue)
-        return min(max(Double(rawValue - Self.welcome.rawValue) / span, 0), 1)
+        min(max(Double(rawValue) / Double(Self.ready.rawValue), 0), 1)
+    }
+
+    /// The sky this slide sits on.
+    var sky: QSky {
+        switch self {
+        case .splash: return .fog
+        case .welcome: return .dawn
+        case .question1: return .overcast
+        case .question2: return .rain
+        case .question3: return .fog
+        case .question4: return .snow
+        case .forecast: return .storm
+        case .howRainWorks: return .clear
+        case .slot: return .dusk
+        case .ready: return .night
+        }
     }
 }
 
-/// Which way the person last moved, so the next screen slides in from the right side.
+/// Which way the person last moved, so the next slide comes in from the right side.
 enum OnbDirection {
     case forward, backward
 }
@@ -35,10 +49,11 @@ final class OnboardingModel {
 
     /// The option tapped for each of the four questions, nil until answered.
     private(set) var picks: [Int?] = Array(repeating: nil, count: OnbQuestion.all.count)
-    /// Index into `OnbAreaChoice.all`.
-    private(set) var area: Int?
     /// Index into `OnbSlot.all`.
     private(set) var slot: Int?
+
+    /// True while the intro still hides Quib behind the glass.
+    private(set) var isQuibVeiled = true
 
     /// The move Quib plays in answer to a choice, and a count that goes up each time so the
     /// same move can play twice in a row.
@@ -59,8 +74,7 @@ final class OnboardingModel {
         return MotivationAnswers(q1: q1, q2: q2, q3: q3, q4: q4)
     }
 
-    /// The motivation read. Questions not answered yet count as their first option, the way the
-    /// preview does, so the weekly number can show after the first two questions.
+    /// The motivation read. Questions not answered yet count as their first option.
     var read: MotivationRead {
         if let answers { return answers.read }
         let filled = picks.map { $0 ?? 0 }
@@ -75,27 +89,25 @@ final class OnboardingModel {
         screen = following
     }
 
-    /// One screen back. "Reading your answers" is skipped on the way back.
+    /// One slide back. The welcome is as far back as it goes.
     func back() {
         guard screen.rawValue > OnbScreen.welcome.rawValue,
-              var previous = OnbScreen(rawValue: screen.rawValue - 1) else { return }
-        if previous == .reading { previous = .question4 }
+              let previous = OnbScreen(rawValue: screen.rawValue - 1) else { return }
         direction = .backward
         screen = previous
     }
 
-    /// Leaves the splash for the welcome screen. Does nothing once the person has moved on,
-    /// so the splash timer and a tap cannot both advance.
-    func leaveSplash() {
-        guard screen == .splash else { return }
-        next()
+    /// Lets Quib show through. Called by the intro when the glass has started to open.
+    func unveilQuib() {
+        isQuibVeiled = false
     }
 
-    /// Leaves "Reading your answers" for the read. Returns false when the person already left.
-    func finishReading() -> Bool {
-        guard screen == .reading else { return false }
+    /// Leaves the intro for the welcome slide. Does nothing once the person has moved on,
+    /// so the intro timer and a tap cannot both advance.
+    func leaveSplash() {
+        guard screen == .splash else { return }
+        unveilQuib()
         next()
-        return true
     }
 
     // MARK: Choices
@@ -103,12 +115,6 @@ final class OnboardingModel {
     func answer(question index: Int, option: Int) {
         guard picks.indices.contains(index) else { return }
         picks[index] = option
-        react(.hop)
-    }
-
-    func chooseArea(_ index: Int) {
-        guard OnbAreaChoice.all.indices.contains(index) else { return }
-        area = index
         react(.hop)
     }
 

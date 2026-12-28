@@ -11,6 +11,23 @@ How to read the evidence tags:
 - **[R]**: peer-reviewed research.
 - **[J]**: my judgement, with no outside source.
 
+**The words on screen are weather words.** They name the same things as before; ids, prices and
+rules did not change.
+
+| On screen | What it is |
+|---|---|
+| Cloud | A saved reel |
+| Rain, drop | A plan, and one step of it |
+| Sky (Home) | The sky map: every cloud with its drops under it |
+| Drift | Today: the drops due today |
+| Climate | Progress: the last seven days |
+| Drizzle | The Starter pass: 10 plans per calendar month |
+| Downpour | The Unlimited pass |
+| Quib | The mascot, a cloud |
+
+In this file "Starter" and "Unlimited" are used where the product ids, the server or the code are
+meant, and "Drizzle" and "Downpour" where the screen is meant.
+
 The rule in §5 (saving is free, a plan needs a pass) is the owner's own instruction. The pass
 **prices in §5 were approved by the owner on 2026-12-19.** The benchmarks behind them are kept
 so the reasoning can be checked and the numbers tested later.
@@ -21,43 +38,48 @@ so the reasoning can be checked and the numbers tested later.
 
 1. **Reel sent in.** The person taps Share in Instagram, TikTok or YouTube, then taps Quiblee, or
    pastes a link in the app with "Add a reel". Saving is free and works offline.
-2. **It lands on the map.** The reel appears as a node joined to "Reels you send". It has no plan
-   yet, so a locked node sits after it ("Plan locked · Tap to unlock").
-3. **Asking for a plan.** Tapping the locked node, or "Unlock the plan" on the reel's plan screen:
-   - with a pass that has room (Unlimited, or Starter with plans left this month), the quiz opens;
-   - without one, the paywall opens. "Not now" closes it; the reel stays saved and locked.
+2. **It becomes a cloud.** The reel appears on the sky map as a cloud. It has no plan yet, so it is
+   a dimmed holding cloud with "Make it rain" under it.
+3. **Asking for a plan.** Tapping "Make it rain", or asking on the reel's plan screen:
+   - with a pass that has room (Downpour, or Drizzle with plans left this month), the quiz opens;
+   - without one, the paywall opens. "Not now" closes it; the reel stays saved as a cloud.
 4. **Quiz.** Six one-tap questions (§3), about 15 seconds.
 5. **Plan.** The answers give an importance score, a life area and a size (light, steady or full):
-   2, 3 or 5 concrete steps (§4). While it is written, Quib thinks ("writing your plan").
-6. **Plan ready.** A sheet shows the first step and offers one daily nudge. The steps appear on the
-   map as a chain after the reel.
-7. **Doing a step.** Tapping a step opens its focus sheet: a timer for its minutes, "Make it
+   2, 3 or 5 concrete steps (§4). While it is written the sky turns to rain ("Writing your plan").
+6. **Plan ready.** A sheet shows the first step and offers one daily nudge. The steps hang under
+   the cloud as drops.
+7. **Doing a step.** Tapping a drop opens its focus sheet: a timer for its minutes, "Make it
    smaller" (a one- or two-minute version of the same step), "Not today" (it moves to tomorrow), and
-   the original reel. "Done" checks it off and opens the step-done sheet with the next step. Today
-   lets a person check steps off quickly without the timer.
+   the original reel. "Done" checks it off and opens the step-done sheet with the next step. Drift
+   lets a person check drops off quickly without the timer.
 8. **Habit.** When a plan's other steps are done, its last step repeats as a habit and shows in
-   Progress with "Did it today". A missed day is a rest day, never a failure.
+   Climate with "Did it today". A missed day is fog, and fog resets nothing.
 
-If the person stops at any point, nothing is lost: the reel stays on the map, answers are kept, and
-a written plan stays written.
+If the person stops at any point, nothing is lost: the reel stays a cloud, answers are kept, and a
+written plan stays written.
 
 ### The screens after onboarding
 
+The app is light-mode only. Every screen sits on a sky; text is ink on frosted white cards.
+
 | Screen | What is on it |
 |---|---|
-| **Home (the map)** | "Reels you send" on the left, each reel a node, each plan's steps a chain to its right, a locked node after a reel without a plan. A "n/m today" chip that opens Today, buttons for Progress, zoom and Settings, and "Add a reel". No mascot. |
-| **Send your first reel** | A pop-up over the empty map with Quib pointing: "Send your first reel." and "Paste a reel link". No close, no "Later", no tap-outside dismissal. It stays until the first reel exists. |
-| **Add a reel** | Paste a link, one line about what it is ("Quiblee cannot watch the video, so the plan is written from this line and your answers."), "Save it to my map". |
-| **Paywall** | Opens when a person asks for a plan without a pass, or from Settings. Starter and Unlimited, monthly or yearly, prices from the App Store, "Not now". Quib stands at the top. |
-| **Quiz** | Six questions with a live importance number. No mascot. |
-| **Writing your plan** | Quib thinking, three lines ticking in ("Reading your answers", "Sizing the steps", "Placing them in your day"), a filling bar. |
-| **Plan ready** | The first step, the daily nudge switch, "Start step 1 now", "See the map". Quib cheers. |
-| **Plan (one reel)** | Area and importance, the steps as cards (tap to focus), "Keep it as a habit", "See it in my day", open the original reel, archive. Locked state without a plan. No mascot. |
+| **Home (the sky map)** | Each saved reel is a cloud; a plan's steps hang under it as drops; a reel without a plan is a dimmed holding cloud with "Make it rain". The sky is rain while drops are due, clear when they are done or nothing is saved, overcast when clouds are only holding. A dock with Drift, Climate and "add a reel"; zoom and Settings at the top. Quib only visits for a few seconds after something happens. |
+| **Send your first reel** | A pop-up over the empty sky. No close, no "Later", no tap-outside dismissal. It stays until the first reel exists. |
+| **Add a reel** | Clear sky. Paste a link, one line about what it is ("Quiblee cannot watch the video, so the plan is written from this line and your answers."), "Save as a cloud". |
+| **Paywall** | Dusk sky. Opens when a person asks for a plan without a pass, or from Settings. An umbrella picture, then one frosted sheet with Drizzle and Downpour, monthly or yearly, prices from the App Store. The offer button is sun yellow. "Not now" is always there. No mascot. |
+| **Quiz** | Overcast sky. Six questions with a live importance number on a frosted card with a sun-yellow bar. Answers are frosted cards; the picked one is sky blue. No mascot. |
+| **Writing your plan** | Rain sky. The cloud picture, three lines ticking in ("Reading your answers", "Sizing the steps", "Placing them in your day"), a sun-yellow bar. |
+| **Plan ready** | The first step, the daily nudge switch, start the first step or go back to the sky. |
+| **Plan (one reel)** | Area and importance, the steps as cards (tap to focus), keep it as a habit, open the original reel, archive. A holding state without a plan. |
 | **Step focus** | The step, why it matters, a real timer, Done, "Make it smaller", "Not today", the reel. |
-| **Step done** | Day count and progress pips, the next step, "Do the next one now". Quib is proud, or cheers when the plan is finished. |
-| **Today** | The date, "n/m" with a filling bar, today's steps to check off. Steps moved to tomorrow are hidden and counted. No mascot. |
-| **Progress** | The day streak, steps, minutes and reels saved in the last 7 days, "Saved versus done", a bar per day, habits. No mascot. |
-| **Settings** | Name, daily nudge, haptics, pass status, Progress, Widgets, Acknowledgements, manage subscription, restore, privacy, terms, erase everything. No mascot. |
+| **Step done** | Progress, the next step, do the next one now. |
+| **Drift (today)** | The date, "Today, drifting.", "n/m" with a filling bar, and today's drops as floating cards that can be dragged, flung and checked off. With Reduce Motion they are a plain list. |
+| **Climate (progress)** | "Your week of skies.": one small sky per day (clear for a day with a step done, rain for today while drops are due, fog for a day with no record), drops done, minutes and clouds saved in 7 days, "Saved versus done", habits. No streak that resets. |
+| **Settings** | Clear sky, frosted cards. Name, daily nudge, haptics, pass status ("Downpour is on", "Drizzle is on" with plans left, or "See passes"), Climate, Widgets, Acknowledgements, manage subscription, restore, privacy, terms, erase everything, the version. No mascot and no mascot options. |
+
+Home, Drift, Climate, onboarding, the plan screen and the focus sheets are described from their
+own source files as they stood when this was written.
 
 ---
 
@@ -70,8 +92,8 @@ a written plan stays written.
 | No onboarding (straight to an empty map) | Fastest to the app. Apple's HIG asks for onboarding that is fast. | The value needs a first action (sending a reel from *another* app). An empty map teaches nothing. Nobody learns why a plan helps before being asked to pay for one. |
 | Short, question-led onboarding | The person sees their own saving habit as a number, sees what Quiblee does with one reel, and makes one small choice before the app asks anything of them. | More screens to build. Every screen can lose people. |
 
-**Pick: a 15-screen qualifying onboarding, about a minute, no account, no skip, no paywall inside
-it.** Reasoning, in plain logic:
+**Pick: a ten-slide qualifying onboarding, under a minute, no typing, no account, no skip, no
+paywall inside it.** Reasoning, in plain logic:
 - Quiblee does nothing until a reel arrives from outside, so onboarding must end on that action.
 - Most apps with an onboarding paywall never ask the user anything. Mobbin's study found 71% do not,
   and its average flow is 25 screens (range 3–187) [S]. A short flow that asks a few real questions
@@ -82,43 +104,31 @@ it.** Reasoning, in plain logic:
 
 ### 2.2 Onboarding plan and reasoning
 
-Seven stages, fifteen screens. A progress bar fills from screen to screen and a back button is
-always there. There is no skip: every screen is short, and the answers feed the app later.
+Ten slides (`OnboardingFlow`). Each has its own sky, and Quib, the cloud, flies from slide to slide.
+There is no skip: every slide is short, and the answers feed the app later.
 
-1. **Hook (screens 1 to 4).** The name and Quib on a gray-blue screen; "Do the things you save." with
-   "Get started" ("Takes about a minute. No account needed."); Quib says hello; then "4 quick
-   questions to see if I can actually help you." *Why:* it says what the app is for in one line and
-   promises a short, honest check instead of a sales pitch.
-2. **Qualify with four questions (screens 5, 6, 8, 9).** "Do you send motivational reels to
-   yourself?", "How many a day?", "How often do you actually act on one?", "When you save one, do
-   you know the next step?" One tap each. *Why:* the answers decide whether Quiblee fits this person
-   at all, and they give the numbers the next screens show back. They are stored
-   (`MotivationAnswers`) and reused in Progress.
-3. **Mirror the number back (screen 7, between questions 2 and 3).** "About N a week. That is a lot
-   of good intentions." N comes straight from the first two answers. *Why:* hearing their own number
-   makes the problem concrete, and it is their figure, not a made-up statistic.
-4. **Diagnose (screens 10 and 11).** A short "Reading your answers" moment, then "Your motivation
-   read": a type (Collector, Sometimes-Doer or Finisher), reels saved a week, the share they act on,
-   and how many a week go nowhere, labelled "Estimates from your four answers, not measurements."
-   *Why:* it names where things stall (after saving, before doing). The read is honest: a person who
-   already acts on most reels is told "You may not need me much. Have a look anyway."
-5. **Show the mechanism (screen 12).** "Here is what I do with one reel": you share a reel, three
-   quick questions, a few small steps, the last becomes a habit. *Why:* before asking for anything,
-   the person sees exactly what happens to a reel, so the later paywall is not a surprise.
-6. **One small commitment (screens 13 and 14).** "What should your reels change first?" (one area)
-   and "When do you have a few minutes?" (one time of day, which also sets the nudge time). *Why:*
-   a small, specific choice of where and when ("in the evening I will...") is the best-supported
-   lever found for turning an intention into action: implementation intentions had d = 0.65 on goal
-   attainment across 94 tests (Gollwitzer & Sheeran 2006) [R][S].
-7. **First action (screen 15, then the pop-up).** "That is everything I need. Send me your first
-   reel!" and "Open Quiblee". The map opens with the "Send your first reel" pop-up, which cannot be
-   closed until a reel exists. *Why:* the product only starts with a real reel, so the first thing
-   the person does in the app is the one thing that makes it useful.
+1. **Intro and welcome (slides 1 and 2).** *Why:* they say what the app is for in a line and
+   introduce the one metaphor: a saved reel is a cloud, a plan is rain.
+2. **Four questions (slides 3 to 6).** "Do you send yourself motivational reels?", "How many on a
+   normal day?", "How often do you act on one?", "Do you know the next step after you save?" One
+   tap each. *Why:* the answers decide whether Quiblee fits this person at all. They are stored
+   (`MotivationAnswers`) and reused in Climate.
+3. **The forecast (slide 7).** The four answers read back as a forecast: pressure (how often
+   something makes them hit save), rainfall (how often a saved reel turns into doing) and
+   visibility (whether they know the next step), with one line such as "Heavy cloud, almost no
+   rain." *Why:* it names where things stall, in their own answers, not a made-up statistic.
+4. **How rain works (slide 8).** What happens to one reel. *Why:* before asking for anything, the
+   person sees the mechanism, so the later paywall is not a surprise.
+5. **One small commitment (slide 9).** A time of day (morning, midday or evening), which also sets
+   the nudge time. *Why:* a small, specific choice of when is the best-supported lever found for
+   turning an intention into action: implementation intentions had d = 0.65 on goal attainment
+   across 94 tests (Gollwitzer & Sheeran 2006) [R][S].
+6. **First action (slide 10, then the pop-up).** "Send your first reel". The sky map opens with
+   the pop-up, which cannot be closed until a reel exists. *Why:* the product only starts with a
+   real reel.
 
 **Where the paywall is:** not in onboarding. It appears the first time the person asks for a plan
-on a reel they sent themselves. At that moment they have seen their own number, seen the mechanism,
-and are looking at their own reel, so the offer is about something real. "Not now" keeps the reel
-saved and locked on the map.
+on a reel they sent themselves. "Not now" keeps the reel saved as a cloud.
 
 ### 2.3 Where sign-in sits
 
@@ -129,7 +139,7 @@ saved and locked on the map.
 
 ### 2.4 The example reel
 
-Screen 12 shows what happens to one reel as a staged example; at the time of writing the onboarding
+Slide 8 shows what happens to one reel as a staged example; at the time of writing the onboarding
 does not write a demo plan. `AppState.planDemo` and the rule that a reel saved at
 `https://quiblee.app/demo` never counts as a saved reel or against the allowance are still in the
 code, so an example plan can be brought back without touching the pass rule.
@@ -154,13 +164,16 @@ How the quiz runs:
 - One question per screen. Every question starts on a middle answer, so "Next question" always works.
 - If the reel arrived with no caption and no note, one optional page comes first: "What is this reel
   about?" One line, in the person's own words.
-- The quiz opens only when a pass has room for a plan (§5). It has no mascot.
-- While answering, a big importance number (0 to 100) counts to its new value, the plan size
-  ("3-step plan") changes, and one plain line answers each pick ("Ooh, that matters."). Each tap
-  plays one selection haptic. Answers slide in one after another; pages slide forward and back.
+- The quiz opens only when a pass has room for a plan (§5). It has no mascot. It sits on an
+  overcast sky; answers are frosted cards and the picked one is sky blue.
+- While answering, a frosted card shows a big importance number (0 to 100) rolling to its new value
+  over a sun-yellow bar, the plan size ("3-step plan") changes, and one plain line answers each pick
+  ("Ooh, that matters."). Each tap plays one selection haptic. Answers slide in one after another;
+  pages slide forward and back (they fade with Reduce Motion).
 - "Later" closes the quiz and keeps the reel saved, unanswered.
-- After the last question Quib thinks while the plan is written ("writing your plan"). Then the quiz
-  closes and the steps appear on the map; after the first plan ever, the plan-ready sheet opens.
+- After the last question the sky turns to rain while the plan is written ("Writing your plan").
+  Then the quiz closes and the drops appear under the cloud; after the first plan ever, the
+  plan-ready sheet opens.
 - If the pass refuses the plan after all (the server has the final say), no plan is shown: the reel
   stays saved and waiting and the paywall opens. If writing fails, the last question comes back with
   the reason and "Try again"; the answers are kept.
@@ -238,15 +251,15 @@ falls back to the anchor start.
 
 | Event | What the person sees |
 |---|---|
-| Reel saved | It lands on the map as a node (a short drop with a soft thud), with a locked node after it. |
-| Plan asked for without a pass | A warning haptic and the paywall. "Not now" keeps the reel saved and locked. |
-| Plan written | The plan-ready haptic; the step nodes appear as a chain and the wires draw in. After the first plan ever, the plan-ready sheet. |
-| Step done (focus sheet) | The step-done sheet: progress pips fill, the next step, "Do the next one now". |
-| Step checked in Today | The check draws in, the count and bar move, a step-done haptic. The check that finishes the day plays the celebration instead. |
-| Plan finished | "Plan finished." The last step repeats daily and shows in Progress as a habit. |
-| Missed day (forgiven) | A rest day: nothing turns red, nothing resets to zero. |
-| "Not today" | The step moves off today and comes back tomorrow. Today counts how many moved. |
-| Reel archived | It comes off the map. The days already done stay counted. |
+| Reel saved | It appears on the sky map as a holding cloud with "Make it rain" under it. |
+| Plan asked for without a pass | A warning haptic and the paywall. "Not now" keeps the reel saved as a cloud. |
+| Plan written | The plan-ready haptic; the drops appear under the cloud. After the first plan ever, the plan-ready sheet. |
+| Step done (focus sheet) | The step-done sheet: progress, the next step, do the next one now. |
+| Step checked in Drift | The check fills, the count and bar move, a step-done haptic. The check that finishes the day plays the celebration instead. |
+| Plan finished | The last step repeats daily and shows in Climate as a habit. |
+| Missed day | Fog in Climate: nothing turns red, nothing resets to zero. |
+| "Not today" | The step moves off today and comes back tomorrow. |
+| Reel archived | It comes off the sky map. The days already done stay counted. |
 
 ---
 
@@ -284,40 +297,45 @@ pay for a limited plan ... or an unlimited plan." This is model C from the table
 passes instead of one. The downside noted for C (no plan of their own before paying) is softened by
 the onboarding, which shows the person their own numbers and exactly what happens to one reel.
 
-**Free (forever):** save as many reels as you like. They sit on the map, locked. No plans.
+**Free (forever):** save as many reels as you like. They sit on the sky map as holding clouds. No
+plans.
 
-**Starter:** 10 plans per calendar month, counted in UTC on both the phone and the server (the count
-starts again on the 1st). **Unlimited:** a plan for every reel. Both keep habits, streaks, widgets
-and reminders working.
+**Starter, shown as Drizzle:** 10 plans per calendar month, counted in UTC on both the phone and
+the server (the count starts again on the 1st). **Unlimited, shown as Downpour:** a plan for every
+reel. Both keep habits, widgets and reminders working. Only the shown names changed; the product
+ids, the prices, the limits and the server rule are the approved ones.
 
 **When the paywall appears:**
-1. When the person asks for a plan on their own reel (the locked node on the map, or "Unlock the
-   plan" on the plan screen) and the pass has no room.
+1. When the person asks for a plan on their own reel ("Make it rain" on the sky map, or on the plan
+   screen) and the pass has no room.
 2. When the server refuses a plan the phone thought was allowed (`402 plan_locked`).
-3. From Settings ("See plans", or the pass row).
+3. From Settings ("See passes", or the pass row).
 
-Never during onboarding, and never as a nag. It always has "Not now"; closing it keeps the reel saved
-and locked. When a pass starts, waiting reels that already have their answers get their plans,
-oldest first, until the pass runs out of room.
+Never during onboarding, and never as a nag. It always has "Not now"; closing it keeps the reel
+saved as a cloud. When a pass starts, waiting reels that already have their answers get their
+plans, oldest first, until the pass runs out of room.
 
-**The paywall**, top to bottom: Quib at the top, "Turn reels into plans.", a line that fits the reason
-it opened ("Your reel is saved on the map. Sending reels is free. A plan needs a pass."), a
-Monthly/Yearly switch, the Starter and Unlimited cards, one main button ("Start 7 days free" for
-yearly Unlimited, otherwise "Continue"), "Not now", then the renewal terms, Restore, Terms and
-Privacy. Every price comes from the App Store through StoreKit; none is written in the code.
+**The paywall**, top to bottom, on a dusk sky: an umbrella picture (a rainbow once Drizzle's month
+is used up), then one frosted sheet with "Rain needs a pass.", a line that fits the reason it
+opened ("Your reel is saved as a cloud. Saving reels is free: each one becomes a cloud. A pass
+turns a cloud into a plan."), a Monthly/Yearly switch and the Drizzle and Downpour cards. The
+picked card has a sun-yellow outline. Pinned at the bottom on a white bar: one sun-yellow button
+("Start 7 days free" for yearly Downpour, otherwise "Start Drizzle" or "Start Downpour"), "Not
+now", then the renewal terms, Restore, Terms and Privacy. No mascot. Every price comes from the
+App Store through StoreKit; none is written in the code.
 
 **Products and intended prices** (US; set in App Store Connect, not in code). **Approved by the
 owner on 2026-12-19.**
 
-| Product id | Pass | Price | Trial | Why |
+| Product id | Pass (shown as) | Price | Trial | Why |
 |---|---|---|---|---|
-| `quiblee_starter_monthly` | Starter | $3.99 / month | none | A low entry price for someone who saves a few reels a week; 10 plans covers about two a week. [J] |
-| `quiblee_starter_yearly` | Starter | $29.99 / year | none | About 37% below twelve months of the monthly price. [J] |
-| `quiblee_unlimited_monthly` | Unlimited | $7.99 / month | none | Below the $9.70 Health & Fitness median, because monthly is the most price-sensitive plan [S]. |
-| `quiblee_unlimited_yearly` | Unlimited | $39.99 / year | 7 days free | Matches the Health & Fitness median annual price ($39.99) and Adapty's global median ($38.42) [S]. 7 days matches the category norm [S]. |
+| `quiblee_starter_monthly` | Starter (Drizzle) | $3.99 / month | none | A low entry price for someone who saves a few reels a week; 10 plans covers about two a week. [J] |
+| `quiblee_starter_yearly` | Starter (Drizzle) | $29.99 / year | none | About 37% below twelve months of the monthly price. [J] |
+| `quiblee_unlimited_monthly` | Unlimited (Downpour) | $7.99 / month | none | Below the $9.70 Health & Fitness median, because monthly is the most price-sensitive plan [S]. |
+| `quiblee_unlimited_yearly` | Unlimited (Downpour) | $39.99 / year | 7 days free | Matches the Health & Fitness median annual price ($39.99) and Adapty's global median ($38.42) [S]. 7 days matches the category norm [S]. |
 
-No weekly plan and no lifetime purchase. Each AI-written plan costs roughly $0.02–$0.06 at Opus 5.5's
-listed $4/$20 per million tokens (my estimate of tokens, not measured).
+No weekly plan and no lifetime purchase. Each AI-written plan costs roughly $0.02–$0.06 at the AI
+model's listed $4/$20 per million tokens (my estimate of tokens, not measured).
 
 **Not built:** a trial-ending reminder notification. The paywall does not promise one.
 
@@ -325,8 +343,8 @@ listed $4/$20 per million tokens (my estimate of tokens, not measured).
 
 | State | What the person sees | What happens on tap |
 |---|---|---|
-| **Saved reel without a plan** (`status: waiting`, or not answered yet) | On the map: the reel node, then a pulsing locked node "Plan locked · Tap to unlock". On its plan screen: "This reel is saved on your map, but it has no plan yet." and "Unlock the plan". | With room on the pass: the quiz. Without: the paywall. |
-| **Starter, month used** | Settings: "Starter is on · 0 plans left this month". | The paywall, worded for the monthly limit. The count starts again on the 1st. |
+| **Saved reel without a plan** (`status: waiting`, or not answered yet) | On the sky map: a dimmed holding cloud with "Make it rain" under it. Its plan screen says it has no plan yet. | With room on the pass: the quiz. Without: the paywall. |
+| **Drizzle, month used** | Settings: "Drizzle is on" with "0 plans left this month". | The paywall, worded for the monthly limit. The count starts again on the 1st. |
 | **Pass ended** | Existing plans and habits keep working. New plans are locked again. | Nothing is taken away. [J] |
 
 **Server enforcement** (done): the `plans` insert trigger refuses a plan without an active pass, or
@@ -336,20 +354,21 @@ past Starter's 10 this month, with `plan_locked:no_pass` or `plan_locked:monthly
 
 ---
 
-## 6. Widgets, haptics and Progress
+## 6. Widgets, haptics and Climate
 
 ### 6.1 Widgets (WidgetKit, iOS 17)
 
-Three widgets, each a small piece of the map. The full description is `docs/WIDGETS.md`.
+Three widgets. The full description is `docs/WIDGETS.md`.
 
 | Widget | Family | Shows | Interaction |
 |---|---|---|---|
-| **Next step** | `systemSmall` | The reel's name, the next step, its minutes, a check button. Light when the day is done. | Check-off on the widget (App Intent). |
+| **Next step** | `systemSmall` | On a frosted panel over a sky: the reel's name, the next step, its minutes, a check button. Sun-yellow check when the day is done. | Check-off on the widget (App Intent). |
 | **Today's chain** | `systemMedium` | The most important reel with an open step today: its node and up to three steps as a chain, and "2/5 today". | Each step node checks off. |
 | **Lock Screen** | `accessoryRectangular`, `accessoryCircular`, `accessoryInline` | The next step and the day count; a gauge of today's progress; "Next: ...". | Tap opens the app. |
 
-Widgets read only the App Group snapshot, never the network, and are free on every tier. Settings has
-a "Widgets" page that explains them with samples built from the person's real day.
+The sky behind the two Home Screen widgets is the rain tone while a step is due and clear
+otherwise. Widgets read only the App Group snapshot, never the network, and are free on every tier.
+Settings has a "Widgets" page that explains them with samples built from the person's real day.
 
 ### 6.2 Haptics
 
@@ -358,14 +377,15 @@ plan ready, step done, celebrate (a whole plan or a whole day done, instead of s
 (a refused link or a locked plan), timer minute (each full minute of the focus timer), node picked
 up and node dropped. One haptic per action. Settings can turn them off.
 
-### 6.3 Progress
+### 6.3 Climate
 
-Progress compares what the person said in onboarding with what happened, using only real numbers:
-the day streak; steps done, minutes and reels saved in the last 7 days; "Saved versus done" (their
-own estimate of how often they act on a reel, shown only if they answered, and labelled as their
-estimate, next to the share of this week's saved reels with at least one finished step: "k of n
-saved reels have at least one finished step."); a bar per day; and the habits. With no data it says
-so instead of showing zeros dressed up as results.
+Climate (the progress screen) shows the last seven days using only real numbers: one small sky per
+day (clear for a day with a step done, rain for today while drops are due, fog for a day with no
+record); drops done, minutes and clouds saved in the last 7 days; "Saved versus done" (their own
+estimate of how often they act on a reel, shown only if they answered, and labelled as their
+estimate, next to the share of this week's saved reels with at least one finished step); and the
+habits. A foggy day resets nothing. With no data it says so instead of showing zeros dressed up as
+results.
 
 ---
 
@@ -414,7 +434,7 @@ so instead of showing zeros dressed up as results.
 2. **Instagram metadata**: decide whether to apply for Meta oEmbed access, or test the 2026 tokenless
    route. Without either, Instagram plans rely on the person's note, which is weaker.
 3. **Share-sheet behaviour** from each app must be tested on a device before the share-extension code is final.
-4. **AI cost**: Opus 5.5 at low effort, 30 calls per user per day cap. Watch real token use. The
+4. **AI cost**: the AI model at low effort, 30 calls per user per day cap. Watch real token use. The
    per-plan estimate is not measured.
 5. **Model output quality**: plans written from a caption can be generic. The note field matters. Build a
    small evaluation set of 30 real captions before launch.

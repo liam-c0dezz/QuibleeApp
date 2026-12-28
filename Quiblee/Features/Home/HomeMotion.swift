@@ -1,10 +1,9 @@
 import SwiftUI
 import QuibleeCore
 
-// Small motion and control pieces shared by the map, its pop-ups and its sheets.
+// Small motion and control pieces shared by the sky map, its pop-ups and its sheets.
 
-/// A soft light band that sweeps across a pill button every few seconds, as on the preview's
-/// main buttons. It only runs while `active`, and never with Reduce Motion.
+/// A soft light band that sweeps across a pill button every few seconds. It only runs while `active`, and never with Reduce Motion.
 private struct ShineSweepModifier: ViewModifier {
     let active: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,7 +33,7 @@ private struct ShineSweepModifier: ViewModifier {
         let bandWidth = width * 0.4
         let x = -bandWidth + (width + bandWidth * 2) * travel
         return LinearGradient(
-            colors: [QColor.brightLight.opacity(0), QColor.brightLight.opacity(0.55), QColor.brightLight.opacity(0)],
+            colors: [Color.white.opacity(0), Color.white.opacity(0.45), Color.white.opacity(0)],
             startPoint: .leading, endPoint: .trailing
         )
         .frame(width: bandWidth)
@@ -45,7 +44,7 @@ private struct ShineSweepModifier: ViewModifier {
 }
 
 extension View {
-    /// The preview's "shine" on a main button.
+    /// A passing shine on a main button.
     func shineSweep(active: Bool = true) -> some View {
         modifier(ShineSweepModifier(active: active))
     }
@@ -66,7 +65,7 @@ struct MapRoundButton: View {
                 .background {
                     Circle()
                         .fill(QGradient.card)
-                        .shadow(color: Color.black.opacity(0.35), radius: 10, x: 0, y: 5)
+                        .shadow(color: QColor.ink.opacity(0.16), radius: 10, x: 0, y: 5)
                 }
                 .contentShape(Circle())
         }

@@ -1,27 +1,28 @@
 # Quiblee — DESIGN.md
 
 Owner: Design Director. Read BRIEF.md first. This file describes the design as the code in
-`Quiblee/DesignSystem/` has it. The approved visual reference is the web preview in `preview-app/`.
-The app itself has never been built or run (see STATUS.md), so everything here describes what the
-code says, not what has been seen on a phone.
+`Quiblee/DesignSystem/` has it: a light weather design. The app has never been built or run (see
+STATUS.md), so everything here describes what the code says, not what has been seen on a phone.
+
+`preview-app/` shows the earlier dark design and is out of date. The weather design was worked out
+in a separate web prototype that is not part of this repository.
 
 ---
 
-## 1. Thesis (five sentences)
+## 1. Thesis (six sentences)
 
-1. The app is **black, white and gray**, painted as soft gradients, so the screen is calm and the
-   content is what you look at.
-2. There is exactly **one colour**: a **gray-blue** gradient that means "press this" or "you picked
-   this". "Progress", "done" and "the offer" use a **bright white-to-gray** gradient. There is no
-   orange anywhere.
-3. **Quib, the mascot, is the personality of the guided moments.** He leads onboarding, appears in
-   the pop-ups (first reel, paywall, plan ready, step done) and in the "writing your plan" moment,
-   and is the only saturated thing on screen when he is there. The everyday screens (the map, Today,
-   a plan, Progress, Settings) have no mascot, so they stay quiet.
-4. There is **no illustration**: the only pictures are Quib, plain gray reel tiles and one set of
-   solid icons.
-5. There are **no lines anywhere**: things are separated by tone, spacing and a soft shadow, and
-   kept alive by motion.
+1. **Everything is weather.** A saved reel is a cloud, a plan is the rain that falls from it, a step
+   is a drop, and the sky clears as steps get done.
+2. **Every screen sits on a sky.** There are nine (`QSky`); the sky is chosen by what is happening,
+   so the colour behind a screen always means something.
+3. **Text is one ink blue on frosted white cards.** Text placed straight on a sky is ink on the
+   light skies and white on the four dark ones.
+4. **One accent: sun yellow.** It marks progress, done things and the one offer button. Sky blue
+   marks a selection. The main button is ink with white text.
+5. **Illustrations are pictures, never drawn in code.** They are Fluent Emoji 3D images, plus the
+   app's own cloud pictures for Quib. Small interface icons are Heroicons.
+6. **The app is light-mode only** (`UIUserInterfaceStyle: Light` in `project.yml`). There is no dark
+   theme.
 
 ---
 
@@ -33,308 +34,186 @@ Flat colours are for text, icons and small marks. Surfaces use the gradients in 
 
 | Token | Hex | Role |
 |---|---|---|
-| `ground` | #17181C | Flat stand-in for the background where a gradient cannot be used |
-| `groundDeep` | #0B0C0F | Wells, sunken areas, the tile of a waiting reel |
-| `slab` | #202227 | Dark card tone |
-| `slabRaised` | #31343B | Lighter card tone: empty progress tracks, check circles |
-| `white` | #F5F5F3 | Off-white marks |
-| `ink` | #0B0D11 | Text on gray-blue, bright and white surfaces |
-| `mist` | #8A8E97 | Mid gray |
-| `textPrimary` | #F5F5F3 | Headlines and body |
-| `textSecondary` | #A6A9B0 | Secondary copy |
-| `textMuted` | #6F727A | Small labels, disabled. Never for body copy |
-| `blue` / `blueLight` / `blueDeep` | #7C93B4 / #B3C4DB / #5E779B | The gray-blue, as flat tints (links, small counts, the slider) |
-| `bright` / `brightLight` / `brightDeep` | #F5F5F3 / #FFFFFF / #A6A9B0 | The bright accent, as flat tints (the importance number, done counts) |
+| `ink` / `textPrimary` | #14203A | All text and icons on cards; the main button's fill |
+| `textSecondary` | ink at 70% | Supporting lines |
+| `textMuted` | ink at 50% | Placeholders. Too faint for small text that must be read |
+| `white` / `slab` | #FFFFFF | White marks and knobs |
+| `ground` | #DCE8F7 | Flat stand-in for a light sky (the launch background) |
+| `groundDeep` | #B9CDE6 | Pale blue: the off toggle track, the segmented and slider tracks, connectors |
+| `slabRaised` | #E3ECF8 | Paler blue: progress tracks, fields inside a white card, the unpicked pass card |
+| `mist` | #8C9BB5 | Mid blue-gray |
+| `blue` / `blueLight` / `blueDeep` | #8DB8F5 / #5E8FD6 / #3F6FB8 | Sky blue. `blueDeep` is the only one dark enough for small text (links, text cursor) |
+| `bright` / `brightLight` / `brightDeep` | #FFC83D / #FFE08A / #F2A91E | Sun yellow. Never used as a text colour: it does not read on a light surface |
+| `areaTints` | six soft sky tones | Life areas, with ink text. Areas differ by name first, tint second |
 
-Area tints (`QColor.area(i)`), in the fixed order Body, Mind, Craft, Home, People, Play:
-
-| i | Area | Hex |
-|---|---|---|
-| 0 | Body | #B3C4DB |
-| 1 | Mind | #9FB1CB |
-| 2 | Craft | #C9CCD2 |
-| 3 | Home | #8A8E97 |
-| 4 | People | #7C93B4 |
-| 5 | Play | #A6A9B0 |
-
-They are steps of gray and gray-blue on purpose: areas differ by **name first** and tint second, so
-no area gets a colour of its own. Indices wrap modulo 6 (negative indices are made positive). Text
-on an area tint is `ink`.
+`groundDeep`, `ground` and `slabRaised` were dark in the earlier design and are light blues now.
+They must not be used as a dimming layer; a scrim is `QColor.ink.opacity(0.35)`.
 
 ### 2.2 Gradients (`QGradient`)
 
-Every filled surface uses one of these.
-
-| Token | Colours | Direction | Use |
-|---|---|---|---|
-| `ground` | #1E2025 → #0B0C0F | top to bottom | The screen background (`QGround`), lighter at the top |
-| `card` | #31343B → #202227 | top-leading to bottom-trailing | Cards, rows, the speech bubble, gray buttons |
-| `blue` | #B3C4DB → #7C93B4 → #5E779B | top-leading to bottom-trailing | Main buttons and selected choices. `ink` text |
-| `bright` | #FFFFFF → #D9DBDF → #A6A9B0 | top-leading to bottom-trailing | Progress, done states and the one offer button. `ink` text |
-| `white` | #FFFFFF → #D9DBDF | top-leading to bottom-trailing | Light surfaces, such as the selected plan on the paywall. `ink` text |
-| `tile(n)` | four gray pairs, picked by `n` | top-leading to bottom-trailing | Reel tiles, so neighbouring tiles differ |
-
-Rules:
-- **Gray-blue means action or selection.** The main button on a screen, a picked chip, a picked
-  answer. One main button per screen.
-- **Bright means progress, done or the offer.** Today's bar, the importance number, a checked step,
-  the "writing your plan" bar, the week bars in Progress, "Unlock the plan", and the single purchase
-  button on the paywall. It is never used for an ordinary button.
-- Everything else is gray. No third colour is added for areas, warnings or decoration.
-- No gradient text, no glow, no glass.
-
-### 2.3 Type (`QType`, system fonts only)
-
-| Token | Design | Base size (text style) / weight | Tracking | Use |
-|---|---|---|---|---|
-| `display` | .default | 48 fixed / .heavy | -1.6 | The name on the launch screen, the nudge time, the Today title |
-| `title` | .default | 28 (.title) / .bold | -0.8 | Screen titles |
-| `headline` | .default | 20 (.title3) / .semibold | -0.3 | Row titles, buttons |
-| `body` | .default | 16 (.callout) / .regular | -0.1 | Copy, line spacing +3 |
-| `bodyStrong` | .default | 16 (.callout) / .semibold | -0.1 | Step titles, chips, Quib's speech bubble |
-| `caption` | .default | 13 (.footnote) / .medium | 0 | Supporting lines |
-| `label` | .monospaced | 11 (.caption2) / .semibold | +1.4, uppercased | Small structural labels ("NEXT UP", "MY REELS", "2/5 TODAY") |
-| `mono` | .monospaced | 15 (.subheadline) / .medium | 0 | Numbers, times, counts |
-| `numeral` | .monospaced | 64 fixed / .black | -2 | The importance number and the saved-reels count |
-
-`QType` also defines `monument` (88 fixed, black), `serifDisplay`, `serifItalic` and `mascotVoice`
-(rounded). No screen uses them at the moment.
-
-All text-style based tokens scale with Dynamic Type; the fixed-size tokens get
-`.minimumScaleFactor(0.5)` and `display` a 3-line limit through `qText(_:)`. `qText` reads
-`qSurfaceIsLight` from the environment (set by light cards) and defaults to ink there.
-
-Sentence case headlines. No Title Case. Uppercase only in `label`.
-
-### 2.4 Spacing — `QSpace` (pt)
-
-`xxs 2 · xs 4 · s 8 · m 14 · l 22 · xl 34 · xxl 52 · xxxl 84`. Steps increase about 1.55x, so adjacent
-values always look different. Screen side margin is `l` (22). Padding inside a card is even: 18 on
-every side (`QSpace.plinth`), or 14 for small cards and chips (`plinthCompact`). Cards in a stack
-are `m` apart.
-
-### 2.5 Shape — `QRadius`
-
-| Token | Value | Use |
+| Token | Colours | Use |
 |---|---|---|
-| `slab` | 20 | Cards |
-| `card` | 22 | Sheets |
-| `pill` | 999 | Buttons, chips, toggles, sliders, progress bars |
+| `card` | white at 94% to #F1F6FD at 86% | Frosted cards and rows (a little of the sky shows through) |
+| `white` | #FFFFFF to #EEF4FC | Opaque white: sheets, fields on a sky, knobs |
+| `blue` | #CFE3FF, #9CC4F2, #7FAEE8 | A picked choice. Ink text |
+| `bright` | #FFE08A, #FFC83D, #F2A91E | Progress, done, the offer button. Ink text |
+| `ground` | #9CC4F2, #DCE8F7, #F4F8FD | A plain light sky where `QSky` cannot be used |
+| `tile(n)` | four soft pairs | Reel tiles, so neighbours differ |
 
-Rows inside a screen (a step, a reel, a choice) use an 18pt radius, and reel tiles 12 to 16.
-The speech bubble has 20pt corners with one 6pt corner on the side Quib stands, which is its tail.
-All corners are continuous (squircle) corners.
+No gradient text and no glow. "Frosted" means the translucent `card` gradient, not a system
+material.
 
-### 2.6 Elevation without borders
+### 2.3 Skies (`QSky`, in `Quiblee/DesignSystem/Art/QSky.swift`)
 
-A card is a gradient surface on one soft shadow (black at 35%, 14pt blur, 8pt down). That is the
-only elevation. A card at rest does not move; pressed it sinks 2pt, lifted it rises 4pt (`QOffset`).
-Selection is a change of surface, not an outline: a picked choice takes the gray-blue gradient, a
-done step the bright one, the picked paywall plan the white one.
+`dawn, clear, overcast, rain, fog, snow, storm, dusk, night`. Each has a top-to-bottom gradient.
+`rain`, `storm`, `dusk` and `night` are dark (`isDark`), so text straight on them must be
+`sky.onSky` (white); on the others `onSky` is ink. Text on a card is always ink.
 
----
+- `QSkyBackground(_:clouds:)` paints the gradient, a few slowly drifting clouds (the `QuibCloud`
+  picture) and, on rain, storm and snow, falling drops or flakes.
+- `.qSky(_:clouds:)` puts a screen on a sky and sets `@Environment(\.qSky)` so its content can
+  read `sky.onSky`.
 
-## 3. The no-lines rule in SwiftUI terms
+Which sky each screen uses:
 
-| Banned | What is used instead |
+| Screen | Sky |
 |---|---|
-| `Divider()` | A `QSpace` gap between cards |
-| `.border(...)` | Tone contrast between the card gradient and the ground |
-| `.stroke` / `.strokeBorder` as decoration | A filled shape |
-| `.overlay(RoundedRectangle().stroke(...))` | The card's soft shadow |
-| Outlined SF Symbols as decoration | A solid `QIcon` (Heroicons solid), or no icon |
-| List separators / `insetGrouped` default lists | A `LazyVStack` of cards |
-| `TextField` with `.roundedBorder` | Text on a dark well |
-| Progress ring stroke | `QProgressBar`, a filled capsule |
-| Focus rings / outline selection | A change of gradient |
-| Underlined links | Weight change and the gray-blue tint |
+| Home (the sky map), Drift | Rain while drops are due, clear when they are done or nothing is saved; Home is overcast when clouds are only holding |
+| Climate | Dusk |
+| Onboarding | Each slide has its own |
+| Quiz | Overcast while asking, rain while the plan is written |
+| Paywall | Dusk |
+| Add a reel, Settings, Widgets, Acknowledgements | Clear |
+| Widgets (Home Screen) | Rain tone while a step is due, clear otherwise |
 
-The code has no `Divider`, `.border`, `.strokeBorder` or material backgrounds in any screen.
+### 2.4 Type (`QType`, system fonts only)
 
----
-
-## 4. Quib, the mascot, and the other pictures
-
-### 4.1 Quib
-
-Quib is the blue Quiblee character. He is **the founder's real artwork**, not a drawing made for the
-app. The current images were cut from a screenshot, so they are **low resolution** and should be
-replaced with the original high-resolution file (STATUS.md).
-
-**How he is built** (`Quiblee/DesignSystem/Mascot/`):
-- **Whole-image poses.** Each pose is one complete picture in `Mascot.xcassets`: QuibProud,
-  QuibShy, QuibWave, QuibCheer, QuibThink and QuibPoint. There are no separate arms or feet and no
-  repeating arm motion (the owner asked to stop "the thing where the left arm flows right and back").
-- **Eight pose names** (`QMascotPose`) map to the six pictures: `idle` and `proud` share the proud
-  picture, `sleepy` and `shy` share the shy one; `wave`, `cheer`, `think` and `point` have their own.
-  A pose change cross-fades with a small squash.
-- `QMascotFacing` mirrors him to face the leading or trailing side.
-- `size` is his width in points; the artwork is square.
-
-**Moves** (`QMascotMove`), each played once on a trigger (an entrance, a tap, a reaction), never on a
-loop: `zoom`, `drop`, `spin`, `peekLeading`, `peekTrailing`, `near`, `flip`, `tiny`, `loop`, `hop`,
-`look`, `puff`, `squash`, `nod`, `leanLeading`, `leanTrailing`, `celebrate`, `settle`. He does not
-play random antics by himself (`QMascotMove.antics` is empty). The one ambient motion is a gentle
-float, as in the preview.
-
-**Always on top.** The owner's rule: "Make sure quib is never behind an element." `QMascot` carries
-`.zIndex(QMascotLayer.top)`; containers use `.qMascotOnTop()`; over a whole screen or card he goes in
-`.qMascotOverlay(...)`; inside a sheet he lives in the sheet's own content, because a sheet is a
-separate layer above the screen.
-
-**How he talks.** `QMascotTalk` is Quib plus a speech bubble (`QSpeechBubble`), with Quib on the
-leading side, the trailing side or on top. The words come in one by one, are always short, first
-person and plain ("Hi there! I am Quib!").
-
-**Where he is:**
-- **Onboarding:** on every screen, flying from his spot on one screen to his spot on the next, with
-  an entrance move per screen.
-- **Pop-ups:** "Send your first reel" (pointing, drops in), the paywall (proud), plan ready
-  (cheering), step done (proud, or cheering when the plan is finished).
-- **"Writing your plan":** thinking, 150 points, above everything.
-- **Nowhere else.** Not on the map, Today, the plan screen, Progress, Settings or the quiz ("make
-  sure he's not findable on the dashboard").
-
-**Accessibility:** VoiceOver reads him as "Quib" with his pose ("waving"). With Reduce Motion on he
-holds still in his pose and plays no moves.
-
-### 4.2 Reel tiles
-
-A saved reel is shown as `QReelTile`: a plain gray gradient tile with a solid play mark. Quiblee
-never shows the video or its thumbnail. Tiles take one of four gray gradients by position, so
-neighbours differ. A reel without a plan has a locked node after it on the map.
-
-### 4.3 Icons
-
-One library: **Heroicons, 24px solid** (MIT; notice in `docs/THIRD_PARTY.md`). The outlines are
-stored as path data in `QIconPaths.swift` and drawn by `QIconView`, which takes its colour from
-`foregroundStyle` and grows with the person's text size. There are 23 icons: arrows and chevrons,
-check, check-circle, close, plus, minus, bell, lock, play, share (paper plane and
-arrow-up-on-square), settings sliders and a few more. No SF Symbols, no emoji, no second icon set.
-
-### 4.4 What there is not
-
-No illustration, no photographs, no generated or decorative backgrounds, no textures, and no nature
-imagery or words. If a screen feels empty, the answer is one plain line of text, not a picture.
-
----
-
-## 5. Motion language
-
-### 5.1 Tokens (`QMotion`)
-
-| Token | Definition | Use |
+| Token | Base size (text style) / weight | Use |
 |---|---|---|
-| `snap` | spring(response 0.22, damping 0.9) | Press response, toggles, selection |
-| `spring` | spring(0.38, 0.78) | Default UI motion |
-| `bouncy` | spring(0.45, 0.58) | Quib's bubble, chips landing, celebration |
-| `heavy` | spring(0.6, 0.7) | Cards and screen changes |
-| `drift` | easeInOut 2.6s | Ambient loops, always repeat-autoreverse |
-| `settle` | spring(0.7, 0.86) | Things coming to rest |
-| `reveal` | timingCurve(0.7, 0, 0.2, 1) 0.65s | Wipes and reveals |
-| `monument` | spring(0.9, 0.72) | Full-screen changes, such as quiz to "writing your plan" |
-| `stagger(i, base 0.045)` | `spring` delayed by i * base | Lists of entering items (i capped at 8) |
+| `display` | 48 fixed / heavy | Large headlines |
+| `title` | 28 (.title) / bold | Screen and sheet titles |
+| `headline` | 20 (.title3) / semibold | Row titles, buttons |
+| `body` | 16 (.callout) / regular | Copy |
+| `bodyStrong` | 16 (.callout) / semibold | Step titles, chips, the speech bubble |
+| `caption` | 13 (.footnote) / medium | Supporting lines |
+| `label` | 11 (.caption2) / semibold, monospaced, uppercased | Small structural labels |
+| `mono` | 15 (.subheadline) / medium, monospaced | Numbers, times, counts |
+| `numeral` | 64 fixed / black, monospaced | The importance number |
 
-### 5.2 Choreography rules
+Text-style tokens scale with Dynamic Type. Sentence case; uppercase only in `label`.
 
-1. **Mass decides speed.** Small things snap, cards are heavier, full-screen changes are slowest.
-2. **Cause before effect.** A press dips first, the consequence follows.
-3. **One protagonist per beat.** Usually that is Quib; the rest of the screen holds while he moves.
-4. **Stagger caps at 8 items** (about 360ms). Anything beyond appears with the 8th.
-5. **Routine actions are quick.** Bigger motion is kept for rarer moments: a new plan, a whole day
-   done, arriving on a screen.
-6. **Quib is the ambient loop.** Nothing else on a screen moves by itself all the time.
-7. **Interruptible.** Everything is a spring or state-driven; nothing blocks input.
-8. **Haptic lands on the contact frame**, not at the start of the motion.
+### 2.5 Spacing and shape
 
-### 5.3 Where the motion is
+`QSpace`: `xxs 2 · xs 4 · s 8 · m 14 · l 22 · xl 34 · xxl 52 · xxxl 84`. Side margin 22. Padding
+inside a card is 18 on every side, 14 for small cards.
 
-Every animation has a cause: a screen arriving, a tap, or a change of state. The only endless loops
-are the ones the preview has: Quib's float, the shine on a main button, the halo behind the first-reel
-pop-up, the flowing dashes on finished wires, and the pulse on a locked node.
+`QRadius`: `slab` 20 (cards), `card` 22 (sheets), `pill` 999 (buttons, chips, toggles, bars). Rows
+use 16 to 18. All corners are continuous.
 
-| Place | What moves |
-|---|---|
-| Any screen arriving | Items rise in one after another (`qAppear`, staggered) |
-| Any button | Dips when pressed (`QPressableStyle`, `QPillButton`); the main onboarding and pop-up buttons carry a shine |
-| Onboarding | The progress bar fills between screens; screens slide forward or back; answers slide in staggered and pop when picked; speech bubbles fill word by word; numbers count up; Quib flies between spots |
-| Map (home) | A new reel node lands (drops, overshoots, settles); wires draw in; finished wires carry flowing dashes; a locked node pulses; a checked node pops |
-| First-reel pop-up | Rises with an overshoot over a halo; Quib drops in; the platform chips light in turn |
-| Quiz | The progress bar fills from question to question; pages slide forward or back; answers slide in one after another (0.22 s, then every 0.06 s) and pop when picked; the importance number counts to its new value; the plan size slides in |
-| Writing your plan | Quib loops in, thinking; three lines tick in 0.55 s apart; the bar fills over 1.9 s |
-| Plan screen | Step cards rise in; a done card turns bright and its check draws in; the status line slides when it changes; "Unlock the plan" pops in |
-| Step focus | The timer beats while it runs; the timer bar fills; panes slide between focus, done and ready |
-| Step done | Progress pips fill one after another |
-| Today | The count rolls; the bar fills; a check draws in with a small pop; the count jellies when the day is finished |
-| Progress | The streak and the three stats count up from zero; the percent bars fill; the week bars rise from the bottom one after another |
-| Toast | Drops in from the top and goes away by itself |
+### 2.6 Elevation
 
-### 5.4 Motion primitives
+A card is a frosted gradient on one soft ink-tinted shadow. Selection is a change of surface: a
+picked answer turns sky blue; the picked pass card gets a sun-yellow outline and a pale yellow fill.
 
-In `QMotionModifiers.swift`, `QMotionLoops.swift` and `QMotionReactions.swift`.
+---
 
-Used by screens today: `qAppear`, `qPressable` (and `QPressableStyle`), `qSquash`, `qPopIn`,
-`qSlideSwap`, `qShake`, `qCountUp`, `qJelly`, `qWobble`, `qStampIn`, `qRiseFromGround`, `qPulse`,
-`qBlurIn`, `qSway`, `qSlabDrop`, `qBreathe`, plus `qMascotMove` for Quib's moves.
+## 3. Pictures
 
-Also available, not used by a screen at the moment: `qFloat`, `qHeartbeat`, `qDriftAcross`,
-`qOrbit`, `qSpin`,
-`qReveal`, `qFlip` and `QFlipCard`, `qTilt`, `qMagnetic`, `qRubberBand`,
-`qParallax`, `qSkewIn`, `QTypewriter`.
+### 3.1 The rule
 
-### 5.5 Reduce Motion
+**No illustration is made of drawn shapes.** A picture on screen is one of:
 
-When `accessibilityReduceMotion` is on: every token becomes a short `easeInOut(0.2)` cross-fade
-(`QMotion.reduced`); ambient loops hold a still frame; Quib stands still in his pose, plays no
-moves and does not fly between screens; counting numbers show their value at once; the "writing
-your plan" bar and lines appear at once.
-Nothing that carries meaning is removed, only travel and loops.
+- `QArtView(_:size:)`: an illustration from `QArt` (`reels, send, umbrella, hourglass, compass,
+  clock, link, sunCloud, rainbow`). Each is a Fluent Emoji 3D image (Microsoft, MIT licence) stored
+  in `Quiblee/DesignSystem/Art/Art.xcassets`. It floats slowly and stands still with Reduce Motion.
+- `Image("QuibCloud")`: the plain cloud, used for saved reels, the drifting clouds in a sky and the
+  "writing your plan" moment.
+- `QMascot`: Quib, the cloud with a face, one whole stored picture per pose
+  (`Quiblee/DesignSystem/Mascot/Mascot.xcassets`).
 
-### 5.6 Components (`Quiblee/DesignSystem/Components/`)
+The cloud pictures are the app's own images, not part of Fluent Emoji. Rain drops and snow flakes
+in a sky are small capsules; they are weather, not illustration. Shapes are still used for
+interface parts: cards, buttons, tracks, the speech bubble and its pointer.
+
+### 3.2 Quib
+
+Quib is a cloud. He leads onboarding and makes short visits on Home after something happens. He
+is **not** permanently on any screen after onboarding, and not at all on the paywall, the quiz,
+Add a reel, Settings, the share sheet or the widgets. `QSpeechBubble` is frosted white with ink
+text, so it reads on every sky.
+
+### 3.3 Icons
+
+Heroicons, 24px solid, stored as path data (`QIconPaths.swift`) and drawn by `QIconView`. No SF
+Symbols. Licences for both the icons and the illustrations are in `docs/THIRD_PARTY.md` and in the
+app under Settings > Acknowledgements.
+
+---
+
+## 4. Components (`Quiblee/DesignSystem/Components/`)
 
 | Component | What it is |
 |---|---|
-| `QPillButton` | The button. Four styles: `primary` (gray-blue), `accent` (bright, the offer and "Unlock the plan" only), `secondary` (gray card), `quiet` (plain text). Dips when pressed |
-| `QSlab` / `qSlabBackground` | The card: a gradient surface on a soft shadow, even padding |
-| `QProgressBar` | A filled capsule; bright for progress, gray-blue in the quiz |
+| `QPillButton` | The button. `primary`: ink with white text. `accent`: sun yellow, for the one offer button. `secondary`: frosted white. `quiet`: plain text |
+| `QCircleButton` | A round 44pt icon button on a white disc: close, back, steppers |
+| `QSlab` / `qSlabBackground` | The frosted card |
+| `QProgressBar` | A capsule on a pale blue track; sun yellow for progress |
 | `QNumberTicker` | A number that rolls digit by digit |
-| `QSlider` | A chunky slider with stops; each stop ticks |
-| `QToggle` | A pill track with a round white knob |
-| `QChip`, `QSegmented` | A selectable pill and a segmented control (selected is gray-blue or light) |
-| `QToast` | A card that drops in from the top |
-| `QBottomSheet` | A card rising from the bottom over a dimmed ground |
-| `QMascot`, `QMascotTalk`, `QSpeechBubble` | Quib and his bubble (§4.1) |
-| `QMascotLayer`, `qMascotOnTop`, `qMascotOverlay` | Keep Quib above everything (§4.1) |
-| `QReelTile`, `QGround` | The gray reel tile and the screen background |
+| `QSlider` | A chunky slider on a pale blue track with a mid-blue fill |
+| `QToggle` | Off: pale blue track. On: ink track. White knob |
+| `QChip`, `QSegmented` | A selectable pill (picked is sky blue) and a segmented control (white capsule on a pale blue track) |
+| `QToast` | A frosted card that drops in from the top |
+| `QBottomSheet` | A white card rising from the bottom over an ink scrim at 35% |
+| `QMascot`, `QMascotTalk`, `QSpeechBubble` | Quib and his bubble |
+| `QReelTile`, `QGround` | A soft sky-toned reel tile; the default clear-sky background |
 
-Feature-level pieces worth knowing: `CountingNumber` and `CountUpNumber` (Progress folder) count
-through every number on the way to a new value; the quiz and Progress use them.
+All of these read on a white card and on a light sky.
 
 ---
 
-## 6. Haptics (`QHaptics`)
+## 5. Screens covered by this pass
 
-The full vocabulary, the feel of each case and the rules are in `docs/HAPTICS.md`. In short, each
-feel has one meaning:
+| Screen | Look |
+|---|---|
+| Paywall | Dusk sky. An umbrella picture (a rainbow once Drizzle is used up) floats above one frosted sheet with the headline, the Monthly/Yearly switch and the Drizzle and Downpour cards. On a white bar at the bottom: the sun-yellow offer button, "Not now", and Restore, Terms, Privacy |
+| Quiz | Overcast sky. Question on the sky, a frosted meter card (ink number, sun-yellow bar), answers as frosted cards, the picked one sky blue. While the plan is written the sky turns to rain, with the cloud picture and a sun-yellow bar |
+| Add a reel | Clear sky. The link picture, two white fields, the ink "Save as a cloud" button |
+| Settings, Widgets, Acknowledgements | Clear sky, frosted cards |
+| Share sheet | A white card over an ink scrim; the "send" picture when saved |
+| Widgets | A sky behind one frosted panel; see `docs/WIDGETS.md` |
 
-| Moment | Case | Used when |
-|---|---|---|
-| Navigation | `.navigate` | Moving to another screen, opening or closing a sheet |
-| Choosing | `.select` | Picking an answer in onboarding or the quiz, a toggle, a picker |
-| Reel lands | `.reelLanded` | A saved reel appears on the map |
-| Plan ready | `.planReady` | A plan has been written |
-| Step done | `.stepDone` | A step is checked off |
-| Celebration | `.celebrate` | The last step of a whole plan, or of the whole day, is checked (instead of step done) |
-| Refused | `.warning` | A link that is not a reel; asking for a plan without a pass |
-| Timer minute | `.timerMinute` | Each full minute of the focus timer |
-| Node picked up / dropped | `.nodePickUp` / `.nodeDrop` | Dragging a node on the map |
-
-One haptic per action; never one for something the person did not do (the timer tick is the gentle
-exception); small ticks are limited to one every 80 ms; Settings can turn them all off.
+Home, Drift, Climate, Onboarding, the plan screen and the focus sheets follow the same rules; their
+own files describe them.
 
 ---
 
-## 7. Anti vibe-coded list (tell → what Quiblee does)
+## 6. Motion and haptics
+
+Motion tokens are in `QMotion` (`snap`, `spring`, `bouncy`, `heavy`, `drift`, `settle`, `reveal`,
+`monument`, `stagger`). Rules:
+
+1. Only the sky moves by itself (clouds drift, rain and snow fall, illustrations float). Cards and
+   Quib move when the person acts.
+2. Small things snap, cards are heavier, full-screen changes are slowest.
+3. Everything is a spring or state-driven; nothing blocks input.
+
+**Reduce Motion:** every token becomes a short cross-fade (`QMotion.reduced`); clouds stand still,
+nothing falls, illustrations do not float, Quib holds his pose, and transitions that slide become
+fades. Nothing that carries meaning is removed.
+
+Haptics go through `QHaptics`; the vocabulary is in `docs/HAPTICS.md`. Settings can turn them off.
+
+---
+
+## 7. Ban list from the earlier dark design (not revised)
+
+**Read this first.** The list below was written for the earlier black-and-gray design and has not
+been redone for the weather design. It is kept because the research and most of the rules still
+apply. Where an item describes the look, sections 1 to 6 above are what is true now. Items known
+to be wrong as written: 1, 2, 8, 9, 11, 12, 13, 14, 16, 18, 21, 24, 53, 62, 63, 64, 67, 79, 80,
+87, 92, 95, 97, 105, 108, 109, 110, 112, 115, 129 and 130. In particular the weather design now
+uses, on purpose, four things the list warns about: gradient sky backgrounds, frosted cards, a set
+of 3D illustrations, and a sky that keeps moving.
 
 The founder asked for 150. Sources reachable here support **107 distinct tells** (after merging
 near-duplicates); **23 more** are my own judgement (#78 and #109–130), labelled **[J]**. Total **130**.
@@ -490,7 +369,7 @@ items are marked **(deliberate)**.
 
 ---
 
-## 8. Sources
+## 8. Sources (for section 7 and the onboarding research)
 
 Access key: **full** = page fetched and read; **snippet** = only search-result excerpts seen.
 WebFetch could reach GitHub (raw wiki/raw files) but most other hosts failed DNS in this sandbox.

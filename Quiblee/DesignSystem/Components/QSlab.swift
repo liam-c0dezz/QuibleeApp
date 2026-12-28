@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tone of a slab. Light tones switch `qText` to ink automatically.
+/// Tone of a card. Every tone is light, so text on a card is always ink.
 public enum QSlabTone: Equatable {
     case slab
     case raised
@@ -18,11 +18,11 @@ public enum QSlabTone: Equatable {
         }
     }
 
-    /// The solid offset block behind the slab: a darker tone of the surface below.
+    /// A slightly deeper tone of the surface. Kept for older call sites.
     public var block: Color {
         switch self {
         case .slab, .raised, .deep: return QColor.groundDeep
-        case .bone, .pigment: return QColor.ink
+        case .bone, .pigment: return QColor.mist
         }
     }
 
@@ -44,8 +44,7 @@ public enum QSlabTone: Equatable {
 
     public var isLight: Bool {
         switch self {
-        case .bone, .pigment: return true
-        case .slab, .raised, .deep: return false
+        case .slab, .raised, .deep, .bone, .pigment: return true
         }
     }
 }
@@ -65,7 +64,7 @@ private struct QSlabBackgroundModifier: ViewModifier {
             .background {
                 shape
                     .fill(tone.gradient)
-                    .shadow(color: Color.black.opacity(0.35), radius: 14, x: 0, y: 8)
+                    .shadow(color: QColor.ink.opacity(0.14), radius: 16, x: 0, y: 10)
             }
             .offset(offset)
     }

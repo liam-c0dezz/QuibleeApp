@@ -2,11 +2,12 @@ import SwiftUI
 import UIKit
 import QuibleeCore
 
-/// Settings, as a stack of evenly spaced cards. No mascot.
+/// Settings, on a clear sky, as a stack of evenly spaced frosted cards with ink text.
+/// No mascot and no mascot options.
 ///
 /// In plain logic: your name; the daily nudge (permission asked only when switched on) and its
-/// time, and habit reminders; haptics; the pass ("Unlimited is on", "Starter is on" with the
-/// plans left this month, or "See plans"), which opens the paywall; Progress, Widgets and
+/// time, and habit reminders; haptics; the pass ("Downpour is on", "Drizzle is on" with the
+/// plans left this month, or "See passes"), which opens the paywall; Climate, Widgets and
 /// Acknowledgements; manage subscription, restore purchases, privacy and terms; an erase that
 /// asks first and deletes the person's data on the server before it clears the phone; and the
 /// app version.
@@ -31,6 +32,7 @@ struct SettingsView: View {
     private static let maxName = 40
     private static let nudgeStep = 15
     private static let sheetHandOff: UInt64 = 350_000_000
+    private static let sky = QSky.clear
     private static let eraseConfirmation = "This permanently deletes your saved reels, plans and history "
         + "from this phone and from Quiblee\u{2019}s servers. It cannot be undone. "
         + "It does not cancel a subscription: to cancel, use Manage subscription, which opens the App Store."
@@ -41,9 +43,11 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: QSpace.l) {
                 HStack {
-                    Text("Settings").qText(.label, color: QColor.textSecondary)
+                    Text("Settings")
+                        .qText(.title, color: Self.sky.onSky)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    ScreenCircleButton(icon: .xMark, label: "Close") { dismiss() }
+                    QCircleButton(.xMark, label: "Close") { dismiss() }
                 }
                 nameCard
                 remindersCard
@@ -60,10 +64,10 @@ struct SettingsView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(QGround())
+        .qSky(Self.sky, clouds: 3)
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(QRadius.card)
-        .presentationBackground(QGradient.ground)
+        .presentationBackground(Self.sky.gradient)
         .task {
             name = app.displayName
             await reminders.refreshPermission()
@@ -91,11 +95,11 @@ struct SettingsView: View {
             TextField("", text: $name, prompt: Text("What should Quiblee call you?").foregroundColor(QColor.textMuted))
                 .font(QType.body)
                 .foregroundStyle(QColor.textPrimary)
-                .tint(QColor.blueLight)
+                .tint(QColor.blueDeep)
                 .submitLabel(.done)
                 .onSubmit(saveName)
                 .padding(16)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(QColor.groundDeep))
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(QColor.slabRaised))
                 .onChange(of: name) { _, value in
                     if value.count > Self.maxName { name = String(value.prefix(Self.maxName)) }
                 }
@@ -117,9 +121,9 @@ struct SettingsView: View {
 
     private var passTitle: String {
         switch app.passTier {
-        case .unlimited: return "Unlimited is on"
-        case .starter: return "Starter is on"
-        case .free: return "See plans"
+        case .unlimited: return "\(PassName.unlimited) is on"
+        case .starter: return "\(PassName.starter) is on"
+        case .free: return "See passes"
         }
     }
 
@@ -137,7 +141,7 @@ struct SettingsView: View {
 
     private var pagesCard: some View {
         SettingsCard(index: 5) {
-            SettingsRow(title: "Progress", detail: "Streak, minutes and what you acted on") { page = .progress }
+            SettingsRow(title: "Climate", detail: "Your week and what you acted on") { page = .progress }
             SettingsRow(title: "Widgets", detail: "Three for the Home and Lock Screen") { page = .widgets }
             SettingsRow(title: "Acknowledgements", detail: "Open-source licences") { page = .acknowledgements }
         }
@@ -192,8 +196,8 @@ struct SettingsView: View {
     }
 
     private func nudgeButton(_ minutes: Int) -> some View {
-        ScreenCircleButton(
-            icon: minutes < 0 ? .minus : .plus,
+        QCircleButton(
+            minutes < 0 ? .minus : .plus,
             label: minutes < 0 ? "15 minutes earlier" : "15 minutes later"
         ) {
             Task { await reminders.setDailyMinute(reminders.dailyMinute + minutes, stepsToday: app.agenda.count) }
@@ -244,25 +248,21 @@ struct SettingsView: View {
     /// The erase button, with the reason under it when the last try did not go through.
     private var eraseSection: some View {
         VStack(spacing: QSpace.s) {
-            Button {
+            QPillButton(
+                erasing ? "Erasing..." : "Erase everything and start over",
+                icon: .arrowPath, style: .secondary
+            ) {
                 confirmReset = true
-            } label: {
-                HStack(spacing: QSpace.s) {
-                    QIconView(.arrowPath, size: 16)
-                    Text(erasing ? "Erasing..." : "Erase everything and start over")
-                }
-                .qText(.bodyStrong, color: QColor.bright)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(QPressableStyle(haptic: .tap))
             .disabled(erasing)
             .accessibilityHint("Asks before erasing")
             if eraseFailed {
                 Text(Self.eraseFailure)
                     .qText(.caption, color: QColor.textPrimary)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(QSpace.m)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .qSlabBackground(.slab, radius: 16)
                     .transition(.opacity)
             }
         }
@@ -274,7 +274,7 @@ struct SettingsView: View {
     private var versionLine: some View {
         if let version = Self.versionText {
             Text(version)
-                .qText(.caption, color: QColor.textMuted)
+                .qText(.caption, color: Self.sky.onSky.opacity(0.7))
                 .frame(maxWidth: .infinity)
                 .qAppear(index: 8)
         }

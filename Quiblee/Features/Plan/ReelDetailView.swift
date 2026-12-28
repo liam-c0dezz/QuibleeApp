@@ -1,16 +1,16 @@
 import SwiftUI
 import QuibleeCore
 
-/// The plan screen for one reel, opened from the map, the list of reels or Today. No mascot.
+/// The plan screen for one reel (one cloud), opened from the sky map or from Drift. No mascot.
 ///
 /// In plain logic:
-/// - Header: back, the area and importance (or "Saved" when there is no plan), the reel tile
-///   and its name.
+/// - Header: back, the area and importance (or "Holding" when there is no plan), the cloud
+///   picture (dimmed while it is holding) and the reel's name.
 /// - With a plan: the steps as cards. Tapping a step opens its focus sheet (timer, "Make it
 ///   smaller", "Not today", done). Below them the "Keep it as a habit" switch for the step that
-///   repeats, one line about progress, and "See it in my day".
-/// - Without a plan: locked. "This reel is saved on your map, but it has no plan yet." and
-///   "Unlock the plan", which opens the questions when a pass allows a plan, or the paywall
+///   repeats, one line about progress, and "See it drift today".
+/// - Without a plan: holding. "This cloud is holding. It has no plan yet." and
+///   "Make it rain", which opens the questions when a pass allows a plan, or the paywall
 ///   when it does not.
 /// - Always: open the original reel, or archive it.
 @MainActor
@@ -18,7 +18,7 @@ struct ReelDetailView: View {
     private let reelId: UUID
     private let onOpenDay: (() -> Void)?
 
-    /// `onOpenDay` replaces what "See it in my day" does. Without it, today opens in a sheet.
+    /// `onOpenDay` replaces what "See it drift today" does. Without it, today opens in a sheet.
     init(reelId: UUID, onOpenDay: (() -> Void)? = nil) {
         self.reelId = reelId
         self.onOpenDay = onOpenDay
@@ -37,7 +37,7 @@ struct ReelDetailView: View {
     @State private var focus: FocusTarget?
     @State private var showProgress = false
 
-    private static let tileSize = CGSize(width: 64, height: 92)
+    private static let cloudWidth: CGFloat = 96
     private static let sheetHandOff: UInt64 = 350_000_000
 
     var body: some View {
@@ -48,7 +48,7 @@ struct ReelDetailView: View {
                 gone
             }
         }
-        .background(QGround())
+        .qSky(.clear, clouds: 3)
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(QRadius.card)
         .presentationBackground(QGradient.ground)
@@ -60,7 +60,7 @@ struct ReelDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: QSpace.l) {
                     topRow(reel, hasPlan: plan != nil)
-                    titleRow(reel, title: plan?.title ?? reel.subject)
+                    titleRow(title: plan?.title ?? reel.subject, isHolding: plan == nil)
                     if let plan {
                         planned(plan)
                     } else {
@@ -86,7 +86,7 @@ struct ReelDetailView: View {
             }
             Button("Keep it", role: .cancel) {}
         } message: {
-            Text("It comes off your map. Its days stay counted.")
+            Text("It leaves your sky. Its days stay counted.")
         }
         .sheet(item: $focus) { target in
             StepFocusSheet(stepId: target.id)
@@ -95,7 +95,6 @@ struct ReelDetailView: View {
         .sheet(isPresented: $showProgress) { ProgressScreen() }
         .sheet(isPresented: $showDay) {
             TodayView(isExpanded: true, onClose: { showDay = false })
-                .background(QGround())
                 .presentationDragIndicator(.hidden)
                 .presentationCornerRadius(QRadius.card)
                 .presentationBackground(QGradient.ground)
@@ -108,8 +107,8 @@ struct ReelDetailView: View {
         HStack(spacing: QSpace.m) {
             ScreenCircleButton(icon: .chevronLeft, label: "Back") { dismiss() }
             Spacer(minLength: QSpace.s)
-            Text(hasPlan ? kicker(reel) : "Saved")
-                .qText(.label, color: QColor.blueLight)
+            Text(hasPlan ? kicker(reel) : "Holding")
+                .qText(.label, color: QColor.textSecondary)
                 .multilineTextAlignment(.trailing)
         }
         .qAppear(index: 0)
@@ -123,10 +122,18 @@ struct ReelDetailView: View {
         return parts.isEmpty ? reel.platform.displayName : parts.joined(separator: " \u{00B7} ")
     }
 
-    private func titleRow(_ reel: Reel, title: String) -> some View {
+    /// The cloud picture and the reel's name. The cloud is dimmed while it holds no plan.
+    private func titleRow(title: String, isHolding: Bool) -> some View {
         HStack(alignment: .center, spacing: 16) {
-            QReelTile(tone: tone(reel))
-                .frame(width: Self.tileSize.width, height: Self.tileSize.height)
+            Image("QuibCloud")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: Self.cloudWidth)
+                .grayscale(isHolding ? 0.5 : 0)
+                .opacity(isHolding ? 0.7 : 1)
+                .shadow(color: QColor.ink.opacity(0.18), radius: 8, x: 0, y: 6)
+                .accessibilityHidden(true)
             Text(title)
                 .qText(.title, color: QColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -135,11 +142,6 @@ struct ReelDetailView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .qAppear(index: 1)
-    }
-
-    /// Neighbouring reels get different gray tiles, in the order they were saved.
-    private func tone(_ reel: Reel) -> Int {
-        app.visibleReels.firstIndex { $0.id == reel.id } ?? 0
     }
 
     // MARK: Planned
@@ -174,8 +176,8 @@ struct ReelDetailView: View {
     }
 
     private func planLine(done: Int, of total: Int) -> String {
-        if total > 0 && done == total { return "All of it. Look at you go!" }
-        return done > 0 ? "Nice. Keep going." : "Small on purpose. Tap a step to start it."
+        if total > 0 && done == total { return "Every drop done. This sky is clear." }
+        return done > 0 ? "Nice. Keep it raining." : "Small on purpose. Tap a drop to start it."
     }
 
     /// The step that repeats: switch it on to keep it as a habit.
@@ -190,7 +192,7 @@ struct ReelDetailView: View {
                     .qText(.bodyStrong, color: QColor.textPrimary)
                 Text(step.isHabit
                      ? "\(step.title) repeats, \(step.frequency.label.lowercased())"
-                     : "The last step can repeat \(step.frequency.label.lowercased())")
+                     : "The last drop can repeat \(step.frequency.label.lowercased())")
                     .qText(.caption, color: QColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .qSlideSwap(step.isHabit, from: .bottom)
@@ -208,9 +210,9 @@ struct ReelDetailView: View {
     private var locked: some View {
         HStack(alignment: .top, spacing: QSpace.m) {
             QIconView(.lockClosed, size: 20)
-                .foregroundStyle(QColor.blueLight)
+                .foregroundStyle(QColor.ink)
                 .accessibilityHidden(true)
-            Text("This reel is saved on your map, but it has no plan yet.")
+            Text("This cloud is holding. It has no plan yet, so nothing rains from it.")
                 .qText(.body, color: QColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,9 +228,9 @@ struct ReelDetailView: View {
     @ViewBuilder
     private func mainButton(_ reel: Reel, hasPlan: Bool) -> some View {
         if hasPlan {
-            QPillButton("See it in my day", icon: .arrowRight, haptic: .navigate) { openDay() }
+            QPillButton("See it drift today", icon: .arrowRight, haptic: .navigate) { openDay() }
         } else {
-            QPillButton("Unlock the plan", icon: .lockClosed, style: .accent, haptic: nil) { unlock(reel) }
+            QPillButton("Make it rain", icon: .lockClosed, style: .accent, haptic: nil) { unlock(reel) }
                 .qPopIn(delay: 0.25)
         }
     }

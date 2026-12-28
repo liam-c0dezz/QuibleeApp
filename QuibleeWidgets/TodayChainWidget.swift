@@ -1,14 +1,16 @@
 import SwiftUI
 import WidgetKit
 
-/// Medium widget: a piece of the map. The most important unfinished plan, drawn as its reel
-/// node followed by up to three step nodes, joined by connectors.
+/// Medium widget: the most important unfinished plan, drawn as its reel node followed by up
+/// to three step nodes, joined by connectors, on a frosted panel over a sky. The sky is the
+/// rain tone while a step is due and clear once the day is done or empty.
 struct TodayChainWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "app.quiblee.today", provider: QuibleeTimelineProvider()) { entry in
             TodayChainView(entry: entry)
-                .containerBackground(for: .widget) { QGradient.ground }
+                .containerBackground(for: .widget) { WidgetSky.current(for: entry).gradient }
         }
+        .contentMarginsDisabled()
         .configurationDisplayName("Today's chain")
         .description("Your most important plan as a chain of steps. Check them off right here.")
         .supportedFamilies([.systemMedium])
@@ -21,15 +23,18 @@ struct TodayChainView: View {
     private static let stepLimit = 3
 
     var body: some View {
-        if let reel = entry.focusReel {
-            VStack(alignment: .leading, spacing: 10) {
-                header
-                chain(reel: reel, steps: entry.chainSteps(limit: Self.stepLimit))
+        Group {
+            if let reel = entry.focusReel {
+                VStack(alignment: .leading, spacing: 8) {
+                    header
+                    chain(reel: reel, steps: entry.chainSteps(limit: Self.stepLimit))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else {
+                empty
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        } else {
-            empty
         }
+        .widgetPanel()
     }
 
     private var header: some View {
@@ -38,7 +43,7 @@ struct TodayChainView: View {
             Spacer(minLength: 8)
             Text("\(entry.done)/\(entry.planned) today")
                 .font(.system(.caption, design: .monospaced, weight: .bold))
-                .foregroundStyle(entry.isAllDone ? QColor.bright : QColor.textSecondary)
+                .foregroundStyle(entry.isAllDone ? QColor.textPrimary : QColor.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
@@ -88,11 +93,11 @@ struct TodayChainView: View {
 }
 
 enum ChainNodeState {
-    /// Finished: light.
+    /// Finished: pale yellow with a sun-yellow check.
     case done
-    /// The step to do now: gray-blue.
+    /// The step to do now: sky blue.
     case current
-    /// Still to come: dark.
+    /// Still to come: pale blue, with a faint check.
     case later
 }
 
@@ -113,13 +118,13 @@ private struct ChainReelNode: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(QGradient.tile(2), in: RoundedRectangle(cornerRadius: WidgetStyle.nodeRadius, style: .continuous))
+        .background(QGradient.tile(0), in: RoundedRectangle(cornerRadius: WidgetStyle.nodeRadius, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Reel: \(name)")
     }
 }
 
-/// A step node. Tapping it checks the step off, or back on.
+/// A step node. Text is ink on every state. Tapping it checks the step off, or back on.
 private struct ChainStepNode: View {
     let step: WidgetStep
     let state: ChainNodeState
@@ -127,11 +132,11 @@ private struct ChainStepNode: View {
     var body: some View {
         Button(intent: ToggleStepIntent(stepId: step.id)) {
             VStack(alignment: .leading, spacing: 4) {
-                WidgetCheck(isDone: step.isDone, diameter: 18, onLight: state != .later)
+                WidgetCheck(isDone: step.isDone, diameter: 18, onBlue: state == .current, isFaint: state == .later)
                 Spacer(minLength: 0)
                 Text(step.title)
                     .font(.system(.caption2, design: .default, weight: .semibold))
-                    .foregroundStyle(state == .later ? QColor.textPrimary : QColor.ink)
+                    .foregroundStyle(state == .current ? QColor.textPrimary : QColor.textSecondary)
                     .lineLimit(3)
                     .minimumScaleFactor(0.75)
             }
@@ -144,11 +149,11 @@ private struct ChainStepNode: View {
         .accessibilityLabel(step.isDone ? "\(step.title), done" : "Check off \(step.title)")
     }
 
-    private var fill: LinearGradient {
+    private var fill: AnyShapeStyle {
         switch state {
-        case .done: return QGradient.bright
-        case .current: return QGradient.blue
-        case .later: return QGradient.card
+        case .done: return AnyShapeStyle(QColor.brightLight.opacity(0.5))
+        case .current: return AnyShapeStyle(QGradient.blue)
+        case .later: return AnyShapeStyle(QColor.slabRaised)
         }
     }
 }

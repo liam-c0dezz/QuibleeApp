@@ -1,40 +1,54 @@
 import SwiftUI
 import QuibleeCore
 
-/// The home of the app: a mind map of the reels you send and the plans they became.
+/// The home of the app: a sky map of the reels you saved and the plans they became.
 ///
 /// In plain logic:
-/// - The map: "Reels you send" on the left, each reel to its right, then its plan's steps,
-///   or a dashed "Turn this into a plan" node when it has no plan yet.
-/// - Top bar: today's count (opens Today), then Progress, zoom out, zoom in, Settings.
-///   Bottom: "Add a reel". Quib is never on this screen.
+/// - The map: each saved reel is a cloud. A reel with a plan has its steps hanging below it as
+///   drops; a reel with no plan is a dimmed holding cloud with "Make it rain" under it.
+/// - The sky behind follows the day (see `HomeWeather`): rain while drops are due, clear once
+///   they are done or when nothing is saved, overcast when clouds are only holding.
+/// - Top: sky cover (opens Drift, today's drops), zoom out, zoom in, Settings; under it the
+///   headline. Bottom: the dock with Drift, Climate and "add a reel".
+/// - Quib is not on this screen, except for a short visit: he drops into his own slot beside
+///   the headline for about four seconds after a reel is saved, a plan is made or a step is
+///   finished, then fades out. A visit waits until no sheet is open.
 /// - With no reels yet, the "Send your first reel" pop-up covers the map and cannot be closed.
 /// - Every sheet opens from here, one at a time (see `MapSheet`); the quiz is a full-screen
 ///   cover (the quiz opens the plan-ready sheet itself once a plan is written).
 @MainActor
 struct HomeScreen: View {
-    @Environment(AppState.self) private var app
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(AppState.self) var app
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-    @State private var sheet: MapSheet?
-    @State private var cover: ReelSelection?
+    @State var sheet: MapSheet?
+    @State var cover: ReelSelection?
     @State private var queued: MapRoute?
     @State private var presented: MapSheet?
     @State private var camera: MindMapCamera?
     @State private var landingId: UUID?
     @State private var savedReelId: UUID?
     @State private var unlockedReelId: UUID?
+    // The visit state is used by the extension in HomeVisits.swift, so it is not private.
+    @State var visit: QMascotPose?
+    @State var waitingVisit: QMascotPose?
+    @State var visitRun = 0
 
-    private static let fitInsets = EdgeInsets(top: 96, leading: 20, bottom: 120, trailing: 20)
+    private static let fitInsets = EdgeInsets(
+        top: MindMapCamera.initialTop, leading: 20, bottom: 120, trailing: 20
+    )
     private static let planAskDelay: UInt64 = 900_000_000
+    static let visitTime: UInt64 = 4_000_000_000
 
     init() {}
 
     var body: some View {
-        GeometryReader { proxy in
+        let weather = HomeWeather(app: app)
+        return GeometryReader { proxy in
             ZStack {
                 MindMapCanvas(
                     layout: MindMapLayout(reels: app.visibleReels, app: app),
+                    sky: weather.sky,
                     camera: $camera,
                     landingId: landingId,
                     areaTitle: { reel in app.area(id: reel.areaId)?.title },
@@ -42,7 +56,8 @@ struct HomeScreen: View {
                     onTap: tap
                 )
                 .ignoresSafeArea()
-                chrome(viewport: proxy.size)
+                chrome(viewport: proxy.size, weather: weather)
+                    .environment(\.qSky, weather.sky)
                 if needsFirstReel {
                     FirstReelPopup(onPaste: { open(.capture, haptic: .navigate) })
                         .transition(.opacity.combined(with: .scale(scale: 0.96)))
@@ -71,16 +86,17 @@ struct HomeScreen: View {
         .onChange(of: app.quizReelId) { _, reelId in quizChanged(reelId) }
         .onChange(of: app.paywallContext) { _, context in paywallChanged(context) }
         .onChange(of: app.visibleReels.map(\.id)) { old, new in reelsChanged(old: old, new: new) }
+        .onChange(of: app.freshPlanReelId) { _, reelId in planMade(reelId) }
+        .onChange(of: app.freshDoneStepId) { _, stepId in stepFinished(stepId) }
     }
 
     // MARK: Chrome
 
-    private func chrome(viewport: CGSize) -> some View {
-        VStack(spacing: 0) {
+    private func chrome(viewport: CGSize, weather: HomeWeather) -> some View {
+        VStack(spacing: QSpace.m) {
             HStack(spacing: QSpace.s) {
-                todayChip
+                SkyCoverChip(cover: weather.cover) { open(.today, haptic: .navigate) }
                 Spacer(minLength: QSpace.s)
-                MapRoundButton(icon: .chartBar, label: "Progress") { open(.progress, haptic: .navigate) }
                 MapRoundButton(icon: .minus, label: "Zoom out") { zoom(by: -1, viewport: viewport) }
                 MapRoundButton(icon: .plus, label: "Zoom in") { zoom(by: 1, viewport: viewport) }
                 MapRoundButton(icon: .adjustmentsHorizontal, label: "Settings", iconSize: 20) {
@@ -88,40 +104,19 @@ struct HomeScreen: View {
                 }
             }
             .qAppear(index: 0)
-            Spacer()
-            QPillButton("Add a reel", icon: .plus, style: .primary, haptic: nil) { open(.capture, haptic: .navigate) }
-                .accessibilityHint("Paste a link to a reel you saved")
+            HomeHeadline(text: weather.headline, visit: visit)
                 .qAppear(index: 1)
+            Spacer()
+            HomeDock(
+                onDrift: { open(.today, haptic: .navigate) },
+                onClimate: { open(.progress, haptic: .navigate) },
+                onAdd: { open(.capture, haptic: .navigate) }
+            )
+            .qAppear(index: 2)
         }
         .padding(.horizontal, QSpace.margin)
         .padding(.top, QSpace.s)
         .padding(.bottom, QSpace.m)
-    }
-
-    private var todayChip: some View {
-        let agenda = app.agenda
-        let done = agenda.filter(\.isDone).count
-        let title = agenda.isEmpty ? "Today" : "\(done)/\(agenda.count) today"
-        return Button {
-            open(.today, haptic: .navigate)
-        } label: {
-            Text(title)
-                .qText(.bodyStrong, color: QColor.textPrimary)
-                .monospacedDigit()
-                .contentTransition(.numericText(value: Double(done)))
-                .padding(.horizontal, QSpace.m)
-                .frame(minHeight: 44)
-                .background {
-                    Capsule(style: .continuous)
-                        .fill(QGradient.card)
-                        .shadow(color: Color.black.opacity(0.35), radius: 10, x: 0, y: 5)
-                }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(QPressableStyle(haptic: nil, pressedScale: 0.94))
-        .animation(QMotion.reduced(QMotion.spring, reduceMotion: reduceMotion), value: done)
-        .accessibilityLabel(agenda.isEmpty ? "Today" : "\(done) of \(agenda.count) done today")
-        .accessibilityHint("Opens today")
     }
 
     /// No reel of the person's own yet (the onboarding example does not count).
@@ -134,13 +129,11 @@ struct HomeScreen: View {
 
     private func tap(_ node: MindMapLayout.Node) {
         switch node.kind {
-        case .start:
-            return
         case .empty:
             open(.capture, haptic: .nodePickUp)
         case .reel(let reel, _, _, _):
             open(.reel(reel.id), haptic: .nodePickUp)
-        case .step(let step, _, _, _):
+        case .step(let step, _, _, _, _):
             open(.focus(stepId: step.id), haptic: .nodePickUp)
         case .locked(let reel, _):
             askForPlan(reelId: reel.id, tapped: true)
@@ -188,6 +181,7 @@ struct HomeScreen: View {
     }
 
     private func apply(_ route: MapRoute) {
+        holdVisit()
         switch route {
         case .sheet(let next):
             presented = next
@@ -223,11 +217,13 @@ struct HomeScreen: View {
             // A reel that already has answers gets its plan by itself once plans unlock.
             if app.reel(id: reelId)?.quiz == nil { askForPlan(reelId: reelId, tapped: false) }
         }
+        showWaitingVisit()
     }
 
     private func coverClosed() {
         if app.quizReelId != nil { app.quizReelId = nil }
-        _ = presentQueued()
+        if presentQueued() { return }
+        showWaitingVisit()
     }
 
     private var queuedIsPaywall: Bool {
@@ -279,6 +275,7 @@ struct HomeScreen: View {
 
     private func land(_ reelId: UUID, thenAsk: Bool) {
         QHaptics.shared.play(.reelLanded)
+        greet(.wave)
         qWithAnimation(QMotion.heavy, reduceMotion: reduceMotion) {
             camera = nil
             landingId = reelId

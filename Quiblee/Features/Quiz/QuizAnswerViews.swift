@@ -6,8 +6,8 @@ import SwiftUI
 // another (the first after 0.22 s, then every 0.06 s); a picked answer gives a short pop
 // (down to 95 percent, up to 103, then rest).
 
-/// A 1-to-5 scale as five buttons. The picked number is bright and lifts a little; the numbers
-/// below it are gray-blue.
+/// A 1-to-5 scale as five frosted buttons. The picked number is sky blue and lifts a little
+/// (it stays level with Reduce Motion). The end labels sit on the sky.
 struct QuizScale: View {
     let value: Int
     let range: ClosedRange<Int>
@@ -16,6 +16,7 @@ struct QuizScale: View {
     let onPick: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.qSky) private var sky
 
     private static let height: CGFloat = 64
     private static let radius: CGFloat = 18
@@ -33,25 +34,24 @@ struct QuizScale: View {
                 Spacer(minLength: QSpace.m)
                 Text(high)
             }
-            .qText(.caption, color: QColor.textSecondary)
+            .qText(.caption, color: sky.onSky.opacity(0.75))
             .accessibilityHidden(true)
         }
     }
 
     private func button(_ level: Int) -> some View {
         let isPicked = level == value
-        let isBelow = level < value
         return Button {
             onPick(level)
         } label: {
             Text("\(level)")
-                .qText(.mono, color: isPicked || isBelow ? QColor.ink : QColor.textPrimary)
+                .qText(.mono, color: QColor.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
                 .background {
                     RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
-                        .fill(fill(isPicked: isPicked, isBelow: isBelow))
-                        .shadow(color: Color.black.opacity(0.35), radius: 10, x: 0, y: 6)
+                        .fill(isPicked ? QGradient.blue : QGradient.card)
+                        .shadow(color: QColor.ink.opacity(0.16), radius: 10, x: 0, y: 6)
                 }
                 .offset(y: isPicked && !reduceMotion ? Self.lift : 0)
         }
@@ -62,14 +62,9 @@ struct QuizScale: View {
         .accessibilityHint(level == range.lowerBound ? low : (level == range.upperBound ? high : ""))
         .accessibilityAddTraits(isPicked ? .isSelected : [])
     }
-
-    private func fill(isPicked: Bool, isBelow: Bool) -> LinearGradient {
-        if isPicked { return QGradient.bright }
-        return isBelow ? QGradient.blue : QGradient.card
-    }
 }
 
-/// A set of labelled choices, one tap to pick. The picked one takes the gray-blue gradient.
+/// A set of labelled choices as frosted cards, one tap to pick. The picked one is sky blue.
 /// One column by default; life areas and longer lists use two.
 struct QuizOptions: View {
     let options: [String]
@@ -99,7 +94,7 @@ struct QuizOptions: View {
             onPick(index)
         } label: {
             Text(option)
-                .qText(.headline, color: isPicked ? QColor.ink : QColor.textPrimary)
+                .qText(.headline, color: QColor.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, QSpace.m)
@@ -108,7 +103,7 @@ struct QuizOptions: View {
                 .background {
                     RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
                         .fill(isPicked ? QGradient.blue : QGradient.card)
-                        .shadow(color: Color.black.opacity(0.35), radius: 10, x: 0, y: 6)
+                        .shadow(color: QColor.ink.opacity(0.16), radius: 10, x: 0, y: 6)
                 }
         }
         .buttonStyle(QPressableStyle(haptic: nil, pressedScale: 0.96))

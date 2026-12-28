@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Toast and bottom sheet. Both are gradient cards on a soft shadow.
+// Toast and bottom sheet. Both are frosted white cards with ink text on a soft shadow.
 
 /// A card that drops in from the top with a small tinted icon tile at its leading edge.
 public struct QToast: View {
@@ -96,7 +96,7 @@ public extension View {
     }
 }
 
-/// Bottom sheet: a card rising from the bottom edge over a dimmed ground. Drag down to dismiss.
+/// Bottom sheet: a white card rising from the bottom edge over an ink scrim. Drag down to dismiss.
 public struct QBottomSheet<SheetContent: View>: View {
     @Binding private var isPresented: Bool
     private let content: SheetContent
@@ -104,6 +104,7 @@ public struct QBottomSheet<SheetContent: View>: View {
     @State private var dragOffset: CGFloat = 0
 
     private let dismissThreshold: CGFloat = 120
+    private static var scrimOpacity: Double { 0.35 }
 
     public init(isPresented: Binding<Bool>, @ViewBuilder content: () -> SheetContent) {
         self._isPresented = isPresented
@@ -113,7 +114,7 @@ public struct QBottomSheet<SheetContent: View>: View {
     public var body: some View {
         ZStack(alignment: .bottom) {
             if isPresented {
-                QColor.groundDeep.opacity(0.72)
+                QColor.ink.opacity(Self.scrimOpacity)
                     .ignoresSafeArea()
                     .onTapGesture { close() }
                     .accessibilityLabel("Close")
@@ -145,8 +146,8 @@ public struct QBottomSheet<SheetContent: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 shape
-                    .fill(QGradient.ground)
-                    .shadow(color: Color.black.opacity(0.35), radius: 14, x: 0, y: -6)
+                    .fill(QGradient.white)
+                    .shadow(color: QColor.ink.opacity(0.2), radius: 18, x: 0, y: -6)
                     .ignoresSafeArea(edges: .bottom)
             }
             .offset(y: dragOffset)
@@ -165,7 +166,7 @@ public struct QBottomSheet<SheetContent: View>: View {
                 if value.translation.height > dismissThreshold {
                     close()
                 } else {
-                    withAnimation(QMotion.bouncy) { dragOffset = 0 }
+                    withAnimation(QMotion.reduced(QMotion.bouncy, reduceMotion: reduceMotion)) { dragOffset = 0 }
                 }
             }
     }

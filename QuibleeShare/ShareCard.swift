@@ -1,12 +1,14 @@
 import SwiftUI
 import QuibleeCore
 
-/// The card that rises inside the iOS share sheet when someone shares a reel to Quiblee.
+/// The card that rises inside the iOS share sheet when someone shares a reel to Quiblee:
+/// a white card with ink text over an ink scrim. The only picture is the "send" illustration
+/// on the saved stage (`QArtView`); nothing is drawn in code and there is no mascot.
 ///
 /// In plain logic:
 /// - reading: a moment while the shared text is read.
 /// - ready: a line says the reel was found; one drag says how much it matters; an optional note; Save it.
-/// - saved: "Saved", then the sheet closes by itself (~1.2s).
+/// - saved: "Saved as a cloud", then the sheet closes by itself (~1.2s).
 /// - failed: a plain message and a close button.
 /// Tapping the dimmed area above the card closes the sheet.
 @MainActor
@@ -27,10 +29,12 @@ struct ShareCard: View {
 
     private static let pullWords = ["A flicker", "A little", "Quite a bit", "A lot", "Could not look away"]
     private static let maxNote = 140
+    private static let scrimOpacity = 0.35
+    private static let artSize: CGFloat = 72
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            QColor.groundDeep.opacity(risen ? 0.6 : 0)
+            QColor.ink.opacity(risen ? Self.scrimOpacity : 0)
                 .ignoresSafeArea()
                 .onTapGesture { close() }
                 .accessibilityLabel("Close")
@@ -62,7 +66,8 @@ struct ShareCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             UnevenRoundedRectangle(topLeadingRadius: QRadius.card, topTrailingRadius: QRadius.card, style: .continuous)
-                .fill(QGradient.ground)
+                .fill(QGradient.white)
+                .shadow(color: QColor.ink.opacity(0.2), radius: 18, x: 0, y: -6)
                 .ignoresSafeArea(edges: .bottom)
         )
         .qAnimation(QMotion.spring, value: model.stage, reduceMotion: reduceMotion)
@@ -83,7 +88,7 @@ struct ShareCard: View {
                     .qText(.label, color: QColor.ink)
                     .padding(.horizontal, QSpace.m)
                     .padding(.vertical, QSpace.xs)
-                    .background(Capsule(style: .continuous).fill(QGradient.white))
+                    .background(Capsule(style: .continuous).fill(QGradient.blue))
                     .qStampIn(trigger: link.platform, haptic: true)
                 Spacer()
                 Button("Cancel") { close() }
@@ -100,19 +105,19 @@ struct ShareCard: View {
                 QSlider("How much does this matter", value: $model.importanceHint, in: 0...100, steps: 4, tint: QColor.blue)
                     .qRiseFromGround(index: 2)
                 Text(pullWord)
-                    .qText(.bodyStrong, color: QColor.blueLight)
+                    .qText(.bodyStrong, color: QColor.textPrimary)
                     .qSlideSwap(pullWord, from: .bottom)
                     .qHaptic(.select, trigger: pullWord)
             }
             TextField("", text: $model.note, prompt: Text("What is it about? (optional)").foregroundColor(QColor.textMuted), axis: .vertical)
                 .font(QType.body)
                 .foregroundStyle(QColor.textPrimary)
-                .tint(QColor.blueLight)
+                .tint(QColor.blueDeep)
                 .lineLimit(1...2)
                 .focused($noteFocused)
                 .padding(QSpace.m)
-                .background(RoundedRectangle(cornerRadius: QRadius.slab, style: .continuous).fill(QGradient.card))
-                .scaleEffect(noteFocused ? 1.01 : 1, anchor: .leading)
+                .background(RoundedRectangle(cornerRadius: QRadius.slab, style: .continuous).fill(QColor.slabRaised))
+                .scaleEffect(noteFocused && !reduceMotion ? 1.01 : 1, anchor: .leading)
                 .qAnimation(QMotion.snap, value: noteFocused, reduceMotion: reduceMotion)
                 .qRiseFromGround(index: 3)
                 .onChange(of: model.note) { _, value in
@@ -132,7 +137,7 @@ struct ShareCard: View {
     private func savedCard(_ link: ParsedReelLink) -> some View {
         HStack(alignment: .center, spacing: QSpace.l) {
             VStack(alignment: .leading, spacing: QSpace.s) {
-                Text("Saved")
+                Text("Saved as a cloud")
                     .qText(.title, color: QColor.textPrimary)
                     .qStampIn(trigger: link.url, haptic: false)
                 Text("Open Quiblee to give it a plan.")
@@ -140,10 +145,11 @@ struct ShareCard: View {
                     .qBlurIn(index: 1)
             }
             Spacer(minLength: 0)
+            QArtView(.send, size: Self.artSize)
         }
         .padding(.vertical, QSpace.m)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Saved. Open Quiblee to give it a plan.")
+        .accessibilityLabel("Saved as a cloud. Open Quiblee to give it a plan.")
     }
 
     private func failed(_ message: String) -> some View {

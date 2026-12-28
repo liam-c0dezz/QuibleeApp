@@ -58,7 +58,6 @@ struct MapSheetContent: View {
             SettingsView()
         case .today:
             TodayView(isExpanded: true, onClose: onClose)
-                .background(QGround())
                 .presentationDragIndicator(.hidden)
                 .presentationCornerRadius(QRadius.card)
                 .presentationBackground(QGradient.ground)

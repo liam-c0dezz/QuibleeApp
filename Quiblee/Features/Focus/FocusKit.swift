@@ -20,9 +20,9 @@ struct FocusStepContext {
     var count: Int { plan.steps.count }
     var orderedSteps: [PlanStep] { plan.steps.sorted { $0.sort < $1.sort } }
 
-    /// "Step 2 of 5 · Body", or "Habit · Body".
+    /// "Drop 2 of 5 · Body", or "Habit · Body".
     var kicker: String {
-        let place = step.isHabit ? "Habit" : "Step \(index + 1) of \(count)"
+        let place = step.isHabit ? "Habit" : "Drop \(index + 1) of \(count)"
         guard let areaTitle else { return place }
         return "\(place) \u{00B7} \(areaTitle)"
     }
@@ -106,7 +106,7 @@ struct FocusPips: View {
             ForEach(0..<max(total, 0), id: \.self) { index in
                 let isOn = index < done
                 ZStack(alignment: .leading) {
-                    Capsule(style: .continuous).fill(QColor.slabRaised)
+                    Capsule(style: .continuous).fill(QColor.ink.opacity(0.14))
                     Capsule(style: .continuous)
                         .fill(QGradient.bright)
                         .scaleEffect(x: isOn && (shown || reduceMotion) ? 1 : 0.2, y: 1, anchor: .leading)
@@ -121,11 +121,11 @@ struct FocusPips: View {
         }
         .onAppear { shown = true }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(done) of \(total) steps done")
+        .accessibilityLabel("\(done) of \(total) drops done")
     }
 }
 
-/// The small rounded card used inside the sheets for "First step", "Next" and the timer.
+/// The small frosted card used inside the sheets for "First drop", "Next" and the timer.
 struct FocusInsetCard<Content: View>: View {
     private let content: Content
 
@@ -139,14 +139,13 @@ struct FocusInsetCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [QColor.ground, QColor.groundDeep], startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
+                    .fill(QGradient.card)
+                    .shadow(color: QColor.ink.opacity(0.14), radius: 12, x: 0, y: 6)
             }
     }
 }
 
-/// A small gray pill action ("Make it smaller", "Not today", "Reel").
+/// A small frosted pill action ("Make it smaller", "Not today", "Reel").
 struct FocusSmallAction: View {
     let title: String
     var icon: QIcon?

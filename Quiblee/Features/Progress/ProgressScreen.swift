@@ -1,41 +1,46 @@
 import SwiftUI
 import QuibleeCore
 
-/// Progress: what the last seven days really looked like. No mascot.
+/// Climate: what the last seven days of sky really looked like. No mascot, and no streak.
 ///
 /// In plain logic, every number comes from `AppState.weekProgress` or the person's own plans,
 /// and nothing is padded or made up:
-/// 1. The day streak, counting up.
-/// 2. Steps done, minutes, and reels saved in the last 7 days.
+/// 1. "Your week of skies.": one small sky per day. Clear for a day with a step done, rain
+///    for today while drops are still due, fog for a day with no record. A foggy day resets
+///    nothing; the count under the headline is simply how many of the 7 days were clear.
+/// 2. Drops done, minutes, and clouds (reels) saved in the last 7 days.
 /// 3. "Saved versus done": the person's own estimate from onboarding (only when they gave one,
 ///    and labelled as theirs) next to the real share of this week's saved reels with at least
 ///    one finished step.
-/// 4. The last 7 days as bars, one per day, rising in.
-/// 5. Habits: plans whose one-off steps are all done; their repeating step gets "Did it today".
+/// 4. Habits: plans whose one-off steps are all done; their repeating step gets "Did it today".
 /// With nothing saved or done yet, the numbers are replaced by one plain empty state.
+/// The screen sits on a dusk sky, so text placed straight on it is white.
 @MainActor
 struct ProgressScreen: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
+
+    private static let sky = QSky.dusk
 
     var body: some View {
         let week = app.weekProgress
         ScrollView {
             VStack(alignment: .leading, spacing: QSpace.l) {
                 topRow
+                headline(week)
+                    .qAppear(index: 1)
                 if hasData(week) {
-                    streakRow(week.streak)
-                        .qAppear(index: 1)
+                    WeekSkiesCard(
+                        days: week.days, today: app.today, calendar: app.calendar,
+                        dropsDueToday: app.agenda.filter { !$0.isDone }.count
+                    )
+                    .qAppear(index: 2)
                     statsRow(week)
                 } else {
                     emptyState
                 }
                 SavedVersusDoneCard(estimate: app.motivationRead?.actedPercent, week: week)
-                    .qAppear(index: 4)
-                if hasData(week) {
-                    WeekBarsCard(days: week.days, today: app.today, calendar: app.calendar)
-                        .qAppear(index: 5)
-                }
+                    .qAppear(index: 5)
                 HabitsCard(habits: habits)
                     .qAppear(index: 6)
             }
@@ -44,10 +49,10 @@ struct ProgressScreen: View {
             .padding(.bottom, QSpace.xxl)
         }
         .scrollIndicators(.hidden)
-        .background(QGround())
+        .qSky(Self.sky, clouds: 3)
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(QRadius.card)
-        .presentationBackground(QGradient.ground)
+        .presentationBackground(Self.sky.gradient)
     }
 
     private func hasData(_ week: WeekProgress) -> Bool {
@@ -56,45 +61,49 @@ struct ProgressScreen: View {
 
     private var topRow: some View {
         HStack {
-            Text("Progress").qText(.label, color: QColor.textSecondary)
+            Text("Climate").qText(.label, color: Self.sky.onSky.opacity(0.85))
             Spacer()
             ScreenCircleButton(icon: .xMark, label: "Close") { dismiss() }
         }
     }
 
-    private func streakRow(_ streak: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: QSpace.m) {
-            CountUpNumber(target: streak, style: .numeral, color: QColor.bright)
-            Text(streak == 1 ? "day in a row" : "days in a row")
-                .qText(.bodyStrong, color: QColor.textSecondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(streak == 1 ? "1 day in a row" : "\(streak) days in a row")
-    }
-
-    private func statsRow(_ week: WeekProgress) -> some View {
-        VStack(alignment: .leading, spacing: QSpace.s) {
-            Text("Last 7 days").qText(.label, color: QColor.textMuted)
-            HStack(spacing: 10) {
-                ProgressStatTile(value: week.stepsDone, label: "steps done", index: 0)
-                ProgressStatTile(value: week.minutesDone, label: "minutes", index: 1)
-                ProgressStatTile(value: week.reelsSaved, label: "reels saved", index: 2)
+    /// The headline and, under it, how many of the last 7 days had a step done.
+    private func headline(_ week: WeekProgress) -> some View {
+        let clearDays = week.days.filter(\.showedUp).count
+        return VStack(alignment: .leading, spacing: QSpace.xs) {
+            Text("Your week of skies.")
+                .qText(.title, color: Self.sky.onSky)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if hasData(week) {
+                Text(clearDays == 1 ? "1 clear day in the last 7." : "\(clearDays) clear days in the last 7.")
+                    .qText(.bodyStrong, color: Self.sky.onSky.opacity(0.85))
             }
         }
     }
 
+    private func statsRow(_ week: WeekProgress) -> some View {
+        HStack(spacing: 10) {
+            ProgressStatTile(value: week.stepsDone, label: "drops done", index: 0)
+            ProgressStatTile(value: week.minutesDone, label: "minutes", index: 1)
+            ProgressStatTile(value: week.reelsSaved, label: "clouds saved", index: 2)
+        }
+    }
+
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: QSpace.s) {
-            Text("Nothing to count yet.")
+        VStack(spacing: QSpace.m) {
+            QArtView(.sunCloud, size: 110)
+            Text("No weather yet.")
                 .qText(.headline, color: QColor.textPrimary)
-            Text("Save a reel and finish one of its steps. Your streak, minutes and days show up here.")
+            Text("Save a reel and finish one of its drops. Your clear days and minutes show up here.")
                 .qText(.body, color: QColor.textSecondary)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(QSpace.plinth)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .qSlabBackground(.slab)
-        .qAppear(index: 1)
+        .qAppear(index: 2)
     }
 
     // MARK: Habits

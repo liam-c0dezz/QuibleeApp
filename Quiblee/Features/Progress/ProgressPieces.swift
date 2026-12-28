@@ -1,7 +1,7 @@
 import SwiftUI
 import QuibleeCore
 
-/// One habit row on the Progress screen.
+/// One habit row on the Climate screen.
 struct ProgressHabit: Identifiable {
     let step: PlanStep
     let detail: String
@@ -66,9 +66,9 @@ struct SavedVersusDoneCard: View {
     private var sentence: String {
         let note = estimate == nil ? "" : " The first number is your own estimate from setup."
         guard week.actedPercent != nil else {
-            return "No reels saved in the last 7 days, so there is nothing to compare yet." + note
+            return "No clouds saved in the last 7 days, so there is nothing to compare yet." + note
         }
-        return "\(week.reelsActedOn) of \(week.reelsSaved) saved reels have at least one finished step." + note
+        return "\(week.reelsActedOn) of \(week.reelsSaved) saved clouds have rained at least one finished drop." + note
     }
 }
 
@@ -96,63 +96,6 @@ struct ProgressPercentRow: View {
     }
 }
 
-/// Seven bars, oldest day first, each as tall as that day's finished steps (a third of the bar
-/// per step, full at three or more). They rise from the bottom one after another.
-struct WeekBarsCard: View {
-    let days: [DayProgress]
-    let today: DayKey
-    let calendar: Calendar
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var risen = false
-
-    private static let barHeight: CGFloat = 54
-    private static let stepShare = 0.34
-    private static let gap = 0.06
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: QSpace.m) {
-            Text("Last 7 days").qText(.label, color: QColor.textSecondary)
-            HStack(alignment: .bottom, spacing: QSpace.s) {
-                ForEach(Array(days.enumerated()), id: \.element.day) { index, day in
-                    column(day, index: index)
-                }
-            }
-        }
-        .padding(QSpace.plinth)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .qSlabBackground(.slab)
-        .onAppear { risen = true }
-    }
-
-    private func column(_ day: DayProgress, index: Int) -> some View {
-        let share = min(1, Double(day.stepsDone) * Self.stepShare)
-        let date = day.day.date(calendar: calendar)
-        return VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(QColor.slabRaised)
-                .frame(height: Self.barHeight)
-                .overlay(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(QGradient.bright)
-                        .frame(height: Self.barHeight * share)
-                        .scaleEffect(x: 1, y: risen ? 1 : 0.001, anchor: .bottom)
-                        .animation(
-                            QMotion.reduced(QMotion.bouncy.delay(Double(index) * Self.gap), reduceMotion: reduceMotion),
-                            value: risen
-                        )
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            Text(date.formatted(.dateTime.weekday(.narrow)))
-                .qText(.label, color: day.day == today ? QColor.textPrimary : QColor.textMuted)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(date.formatted(.dateTime.weekday(.wide)))
-        .accessibilityValue(day.stepsDone == 1 ? "1 step done" : "\(day.stepsDone) steps done")
-    }
-}
-
 /// Plans whose one-off steps are all done, each with its repeating step and "Did it today".
 struct HabitsCard: View {
     let habits: [ProgressHabit]
@@ -163,7 +106,7 @@ struct HabitsCard: View {
         VStack(alignment: .leading, spacing: QSpace.m) {
             Text("Habits").qText(.label, color: QColor.textSecondary)
             if habits.isEmpty {
-                Text("Finish the steps of a plan and its last step moves here as a daily habit.")
+                Text("Finish the drops of a plan and its last one moves here as a daily habit.")
                     .qText(.caption, color: QColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {

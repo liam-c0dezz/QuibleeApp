@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The button treatments. `primary` is the gray-blue main action, `accent` the one bright
-/// offer button, `secondary` a gray button, `quiet` plain text.
+/// The button treatments. `primary` is the ink main action with white text, `accent` the
+/// one sun-yellow offer button, `secondary` a frosted white button, `quiet` plain text.
 public enum QPillStyle {
     case primary
     case accent
@@ -10,7 +10,7 @@ public enum QPillStyle {
 
     var fill: AnyShapeStyle {
         switch self {
-        case .primary: return AnyShapeStyle(QGradient.blue)
+        case .primary: return AnyShapeStyle(QColor.ink)
         case .accent: return AnyShapeStyle(QGradient.bright)
         case .secondary: return AnyShapeStyle(QGradient.card)
         case .quiet: return AnyShapeStyle(Color.clear)
@@ -19,7 +19,8 @@ public enum QPillStyle {
 
     var text: Color {
         switch self {
-        case .primary, .accent: return QColor.ink
+        case .primary: return .white
+        case .accent: return QColor.ink
         case .secondary: return QColor.textPrimary
         case .quiet: return QColor.textSecondary
         }
@@ -61,7 +62,7 @@ private struct QPillButtonBody: View {
             .background {
                 Capsule(style: .continuous)
                     .fill(style.fill)
-                    .shadow(color: Color.black.opacity(style == .quiet ? 0 : 0.35), radius: 12, x: 0, y: 6)
+                    .shadow(color: QColor.ink.opacity(style == .quiet ? 0 : 0.2), radius: 12, x: 0, y: 6)
             }
             .scaleEffect(pressed && !reduceMotion ? 0.97 : 1)
             .opacity(isEnabled ? 1 : 0.4)
@@ -111,5 +112,36 @@ public struct QPillButton: View {
         }
         .buttonStyle(QPillButtonStyle(style: style, haptic: haptic, isFullWidth: isFullWidth))
         .accessibilityLabel(title)
+    }
+}
+
+/// A round 44 point icon button on a frosted white disc: close, back and small steppers.
+public struct QCircleButton: View {
+    private let icon: QIcon
+    private let label: String
+    private let haptic: QHaptic?
+    private let action: () -> Void
+
+    public init(_ icon: QIcon, label: String, haptic: QHaptic? = .navigate, action: @escaping () -> Void) {
+        self.icon = icon
+        self.label = label
+        self.haptic = haptic
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            QIconView(icon, size: 20)
+                .foregroundStyle(QColor.ink)
+                .frame(width: 44, height: 44)
+                .background {
+                    Circle()
+                        .fill(QGradient.white)
+                        .shadow(color: QColor.ink.opacity(0.16), radius: 8, x: 0, y: 4)
+                }
+                .contentShape(Circle())
+        }
+        .buttonStyle(QPressableStyle(haptic: haptic, pressedScale: 0.9))
+        .accessibilityLabel(label)
     }
 }

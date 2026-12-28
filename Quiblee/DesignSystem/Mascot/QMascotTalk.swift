@@ -11,7 +11,8 @@ public enum QBubbleTail: Sendable {
     case none
 }
 
-/// A speech bubble. The text pops in again whenever it changes.
+/// A speech bubble: frosted white with ink text, so it reads on every sky. The text pops in
+/// again whenever it changes (it fades with Reduce Motion).
 public struct QSpeechBubble: View {
     private let text: String
     private let tail: QBubbleTail
@@ -38,13 +39,13 @@ public struct QSpeechBubble: View {
             .background {
                 RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
                     .fill(QGradient.card)
-                    .shadow(color: Color.black.opacity(0.35), radius: 14, x: 0, y: 8)
+                    .shadow(color: QColor.ink.opacity(0.16), radius: 14, x: 0, y: 8)
             }
             .overlay(alignment: pointerAlignment) {
                 if tail != .none { pointer }
             }
             .id(text)
-            .transition(.scale(scale: 0.86, anchor: anchor).combined(with: .opacity))
+            .transition(reduceMotion ? .opacity : .scale(scale: 0.86, anchor: anchor).combined(with: .opacity))
             .animation(QMotion.reduced(QMotion.bouncy, reduceMotion: reduceMotion), value: text)
     }
 
@@ -178,7 +179,7 @@ public struct QMascotTalk: View {
     }
 }
 
-/// A saved reel shown as a plain gray tile with a play mark. Quiblee never shows the video.
+/// A saved reel shown as a soft sky-toned tile with a play mark. Quiblee never shows the video.
 public struct QReelTile: View {
     private let tone: Int
     private let cornerRadius: CGFloat
@@ -201,11 +202,11 @@ public struct QReelTile: View {
     }
 }
 
-/// The screen background used everywhere.
+/// The default screen background: a clear sky with a few drifting clouds.
 public struct QGround: View {
     public init() {}
 
     public var body: some View {
-        QGradient.ground.ignoresSafeArea()
+        QSkyBackground(.clear)
     }
 }

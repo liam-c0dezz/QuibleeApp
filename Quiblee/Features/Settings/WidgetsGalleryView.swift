@@ -1,15 +1,19 @@
 import SwiftUI
 import QuibleeCore
 
-/// Explains the three widgets, each with a still sample drawn from the person's real day.
-/// The samples are plain cards, not live widgets, and nothing on them can be tapped.
-/// The wording follows docs/WIDGETS.md. No mascot.
+/// Explains the three widgets, each with a still sample made from the person's real day.
+/// The samples are plain cards, not live widgets, and nothing on them can be tapped. They
+/// look like the widgets: a sky (rain tone while a step is due, clear otherwise), one frosted
+/// panel, ink text, sun yellow for done. The Lock Screen samples sit on a night sky with
+/// white text, as they would over a dark wallpaper. The wording follows docs/WIDGETS.md.
+/// No mascot.
 @MainActor
 struct WidgetsGalleryView: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
 
-    private static let intro = "Three pieces of your map for the Home Screen and Lock Screen. "
+    private static let sky = QSky.clear
+    private static let intro = "Three pieces of your day for the Home Screen and Lock Screen. "
         + "The samples below use your real steps for today."
     private static let howTo = "On iPhone these are WidgetKit widgets. The check buttons work straight from the "
         + "Home Screen. To add one, touch and hold the Home Screen, tap Edit, then Add Widget, and search for Quiblee."
@@ -19,14 +23,18 @@ struct WidgetsGalleryView: View {
     private var doneCount: Int { agenda.filter(\.isDone).count }
     private var countLine: String { "\(doneCount)/\(agenda.count)" }
     private var emptyLine: String { agenda.isEmpty ? "Share a reel to Quiblee" : "Nothing left for today" }
+    /// The sky a widget would show now: rain while a step is due, clear otherwise.
+    private var widgetSky: QSky { next == nil ? .clear : .rain }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: QSpace.l) {
                 HStack {
-                    Text("Widgets").qText(.label, color: QColor.textSecondary)
+                    Text("Widgets")
+                        .qText(.title, color: Self.sky.onSky)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    ScreenCircleButton(icon: .xMark, label: "Close") { dismiss() }
+                    QCircleButton(.xMark, label: "Close") { dismiss() }
                 }
                 Text(Self.intro)
                     .qText(.body, color: QColor.textSecondary)
@@ -37,14 +45,14 @@ struct WidgetsGalleryView: View {
                 wall { smallSample }
                     .qAppear(index: 3)
                 caption("Today\u{2019}s chain", size: "Medium",
-                        why: "The same nodes as your map, so the widget and the app read as one thing.")
+                        why: "Your most important plan as a short chain of steps you can check off.")
                     .qAppear(index: 4)
-                wall { WidgetChainSample(item: next ?? agenda.last, countLine: "\(countLine) today") }
+                wall { WidgetChainSample(item: next ?? agenda.last, countLine: "\(countLine) today", sky: widgetSky) }
                     .qAppear(index: 5)
                 caption("Lock Screen", size: "Rectangular, circular, inline",
                         why: "Glanceable only: the next step, your day count and today\u{2019}s progress.")
                     .qAppear(index: 6)
-                wall { lockSamples }
+                wall(fill: AnyShapeStyle(QSky.night.gradient)) { lockSamples }
                     .qAppear(index: 7)
                 Text(Self.howTo)
                     .qText(.caption, color: QColor.textSecondary)
@@ -55,17 +63,17 @@ struct WidgetsGalleryView: View {
             .padding(.bottom, QSpace.xxl)
         }
         .scrollIndicators(.hidden)
-        .background(QGround())
+        .qSky(Self.sky, clouds: 3)
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(QRadius.card)
-        .presentationBackground(QGradient.ground)
+        .presentationBackground(Self.sky.gradient)
     }
 
     private func caption(_ name: String, size: String, why: String) -> some View {
         VStack(alignment: .leading, spacing: QSpace.xs) {
             HStack(alignment: .firstTextBaseline, spacing: QSpace.s) {
                 Text(name).qText(.headline, color: QColor.textPrimary)
-                Text(size).qText(.label, color: QColor.textMuted)
+                Text(size).qText(.label, color: QColor.textSecondary)
             }
             Text(why)
                 .qText(.caption, color: QColor.textSecondary)
@@ -74,12 +82,14 @@ struct WidgetsGalleryView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A gray backdrop standing in for the Home Screen behind a sample.
-    private func wall<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    /// A backdrop standing in for the Home Screen (frosted white) or Lock Screen behind a sample.
+    private func wall<Content: View>(
+        fill: AnyShapeStyle = AnyShapeStyle(QGradient.card), @ViewBuilder _ content: () -> Content
+    ) -> some View {
         content()
             .padding(18)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(QGradient.tile(3)))
+            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(fill))
             .accessibilityElement(children: .combine)
     }
 
@@ -99,16 +109,19 @@ struct WidgetsGalleryView: View {
                     .qText(.label, color: QColor.textSecondary)
                 Spacer()
                 if next != nil {
-                    QIconView(.check, size: 20)
+                    QIconView(.check, size: 18)
                         .foregroundStyle(QColor.ink)
-                        .frame(width: 40, height: 40)
+                        .frame(width: 36, height: 36)
                         .background(Circle().fill(QGradient.blue))
                 }
             }
         }
-        .padding(14)
+        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(QGradient.card))
+        .padding(8)
         .frame(width: 158, height: 158)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(QGradient.card))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(widgetSky.gradient))
     }
 
     private var lockSamples: some View {
@@ -132,10 +145,11 @@ struct WidgetsGalleryView: View {
 }
 
 /// The medium sample: the reel node, then up to three of its steps, joined by short connectors.
-/// Finished steps are light, the current one gray-blue, later ones dark.
+/// Finished steps are pale yellow, the current one sky blue, later ones pale blue. Text is ink.
 private struct WidgetChainSample: View {
     let item: AgendaItem?
     let countLine: String
+    let sky: QSky
 
     @Environment(AppState.self) private var app
 
@@ -150,10 +164,10 @@ private struct WidgetChainSample: View {
             }
             if let item {
                 HStack(spacing: 5) {
-                    node(label: "Reel", text: reelName, fill: AnyShapeStyle(QGradient.tile(0)), dark: false)
+                    node(label: "Reel", text: reelName, fill: AnyShapeStyle(QGradient.tile(0)), isCurrent: false)
                     ForEach(window(for: item), id: \.step.id) { entry in
-                        Capsule().fill(QColor.mist).frame(width: 8, height: 3)
-                        node(label: entry.label, text: entry.step.title, fill: entry.fill, dark: entry.isDark)
+                        Capsule().fill(QColor.groundDeep).frame(width: 8, height: 3)
+                        node(label: entry.label, text: entry.step.title, fill: entry.fill, isCurrent: entry.isCurrent)
                     }
                 }
             } else {
@@ -161,9 +175,11 @@ private struct WidgetChainSample: View {
                     .qText(.caption, color: QColor.textSecondary)
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(QGradient.card))
+        .padding(10)
+        .frame(maxWidth: .infinity, minHeight: 142, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(QGradient.card))
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(sky.gradient))
     }
 
     private var reelName: String {
@@ -174,7 +190,7 @@ private struct WidgetChainSample: View {
         let step: PlanStep
         let label: String
         let fill: AnyShapeStyle
-        let isDark: Bool
+        let isCurrent: Bool
     }
 
     /// The current step with at most one step before it.
@@ -187,20 +203,20 @@ private struct WidgetChainSample: View {
             let step = steps[index]
             let done = step.isHabit ? app.isDone(step) : !app.doneDays(for: step).isEmpty
             let fill: AnyShapeStyle = done
-                ? AnyShapeStyle(QGradient.bright)
-                : (index == current ? AnyShapeStyle(QGradient.blue) : AnyShapeStyle(QColor.groundDeep))
+                ? AnyShapeStyle(QColor.brightLight.opacity(0.5))
+                : (index == current ? AnyShapeStyle(QGradient.blue) : AnyShapeStyle(QColor.slabRaised))
             return Entry(
                 step: step, label: step.isHabit ? "Habit" : "Step \(index + 1)",
-                fill: fill, isDark: done || index == current
+                fill: fill, isCurrent: !done && index == current
             )
         }
     }
 
-    private func node(label: String, text: String, fill: AnyShapeStyle, dark: Bool) -> some View {
+    private func node(label: String, text: String, fill: AnyShapeStyle, isCurrent: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).qText(.label, color: dark ? QColor.ink.opacity(0.7) : QColor.textSecondary)
+            Text(label).qText(.label, color: QColor.textSecondary)
             Text(text)
-                .qText(.caption, color: dark ? QColor.ink : QColor.textPrimary)
+                .qText(.caption, color: isCurrent ? QColor.textPrimary : QColor.textSecondary)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
         }

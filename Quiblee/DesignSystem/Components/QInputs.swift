@@ -3,6 +3,8 @@ import SwiftUI
 // Custom toggle and slider. Both keep native accessibility semantics.
 
 /// Toggle style: a pill track with a round white knob that squashes as it travels.
+/// Off is a pale blue track; on is ink (or the tint passed in), so the two states differ
+/// clearly on a white card.
 public struct QToggleStyle: ToggleStyle {
     public var tint: Color
 
@@ -40,7 +42,7 @@ private struct QToggleBody: View {
     }
 
     private var trackFill: AnyShapeStyle {
-        tint == QColor.blue ? AnyShapeStyle(QGradient.blue) : AnyShapeStyle(tint)
+        tint == QColor.blue ? AnyShapeStyle(QColor.ink) : AnyShapeStyle(tint)
     }
 
     private var track: some View {
@@ -48,11 +50,11 @@ private struct QToggleBody: View {
         let travel = (trackSize.width - knobSize) / 2 - 4
         return ZStack {
             Capsule(style: .continuous)
-                .fill(isOn ? trackFill : AnyShapeStyle(QColor.slabRaised))
+                .fill(isOn ? trackFill : AnyShapeStyle(QColor.groundDeep))
             Circle()
                 .fill(QGradient.white)
                 .frame(width: knobSize, height: knobSize)
-                .shadow(color: Color.black.opacity(0.3), radius: 3, x: 0, y: 2)
+                .shadow(color: QColor.ink.opacity(0.16), radius: 3, x: 0, y: 2)
                 .offset(x: isOn ? travel : -travel)
                 .qSquash(trigger: isOn, intensity: 0.7)
         }
@@ -80,6 +82,7 @@ public struct QToggle: View {
 }
 
 /// Chunky slider with optional detents. Each detent crossed fires a selection haptic.
+/// The track is pale blue and the default fill a mid blue, so both show on a white card.
 public struct QSlider: View {
     @Binding private var value: Double
     private let range: ClosedRange<Double>
@@ -136,9 +139,9 @@ public struct QSlider: View {
 
     private func trackView(width: CGFloat) -> some View {
         ZStack(alignment: .leading) {
-            Capsule(style: .continuous).fill(QColor.slabRaised)
+            Capsule(style: .continuous).fill(QColor.groundDeep.opacity(0.6))
             Capsule(style: .continuous)
-                .fill(tint)
+                .fill(tint == QColor.blue ? QColor.blueLight : tint)
                 .frame(width: width)
                 .offset(x: -width * CGFloat(1 - fraction) + knobSize * CGFloat(1 - fraction))
             if let steps, steps > 1 {
@@ -165,7 +168,7 @@ public struct QSlider: View {
         Circle()
             .fill(QGradient.white)
             .frame(width: knobSize, height: knobSize)
-            .shadow(color: Color.black.opacity(0.35), radius: isDragging ? 8 : 4, x: 0, y: isDragging ? 5 : 2)
+            .shadow(color: QColor.ink.opacity(0.16), radius: isDragging ? 8 : 4, x: 0, y: isDragging ? 5 : 2)
             .scaleEffect(isDragging && !reduceMotion ? 1.12 : 1)
             .offset(y: isDragging && !reduceMotion ? -3 : 0)
             .animation(QMotion.reduced(QMotion.bouncy, reduceMotion: reduceMotion), value: isDragging)

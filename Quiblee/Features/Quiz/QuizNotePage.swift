@@ -2,7 +2,8 @@ import SwiftUI
 import QuibleeCore
 
 /// Optional first page when a reel arrived with no caption and no note:
-/// one line, in the person's own words, about what the reel is.
+/// one line, in the person's own words, about what the reel is. The words sit on the sky; the
+/// field is a frosted card with ink text.
 @MainActor
 struct QuizNotePage: View {
     @Binding var text: String
@@ -11,6 +12,7 @@ struct QuizNotePage: View {
     let onSkip: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.qSky) private var sky
     @FocusState private var focused: Bool
     @State private var nudges = 0
 
@@ -20,19 +22,19 @@ struct QuizNotePage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: QSpace.l) {
             Text("One line is enough. It names the plan.")
-                .qText(.body, color: QColor.textSecondary)
+                .qText(.bodyStrong, color: sky.onSky.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
                 .qAppear(index: 0)
             Text("What is this reel about?")
-                .qText(.title, color: QColor.textPrimary)
+                .qText(.title, color: sky.onSky)
                 .fixedSize(horizontal: false, vertical: true)
                 .qAppear(index: 1)
             VStack(alignment: .leading, spacing: QSpace.s) {
                 Text("From \(platform.displayName)")
-                    .qText(.label, color: QColor.textSecondary)
+                    .qText(.label, color: sky.onSky.opacity(0.75))
                 field
                 Text("\(trimmed.count) / \(Self.limit)")
-                    .qText(.label, color: trimmed.count > Self.limit - 20 ? QColor.bright : QColor.textMuted)
+                    .qText(.label, color: sky.onSky.opacity(trimmed.count > Self.limit - 20 ? 1 : 0.6))
                     .qCountUp(Double(trimmed.count))
             }
             .qAppear(index: 2)
@@ -54,13 +56,13 @@ struct QuizNotePage: View {
         )
         .font(QType.body)
         .foregroundStyle(QColor.textPrimary)
-        .tint(QColor.blueLight)
+        .tint(QColor.blueDeep)
         .lineLimit(1...3)
         .focused($focused)
         .submitLabel(.done)
         .onSubmit(done)
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(QGradient.card))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(QGradient.white))
         .qShake(trigger: nudges)
         .onChange(of: text) { _, value in
             if value.count > Self.limit { text = String(value.prefix(Self.limit)) }

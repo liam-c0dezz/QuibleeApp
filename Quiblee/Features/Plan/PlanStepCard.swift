@@ -5,7 +5,7 @@ import QuibleeCore
 ///
 /// What a tap does is up to the screen: Today checks the step off, the plan screen opens the
 /// step's focus sheet (pass `opensStep` to show a trailing chevron and say so to VoiceOver).
-/// A done card turns bright, and its check draws in from the left with a small pop.
+/// A done card turns sun yellow, and its check draws in from the left with a small pop.
 /// Give `onOpen` to add a trailing arrow that opens the reel the step came from.
 struct PlanStepCard: View {
     let title: String
@@ -45,7 +45,7 @@ struct PlanStepCard: View {
         .background {
             RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
                 .fill(isDone ? QGradient.bright : QGradient.card)
-                .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
+                .shadow(color: QColor.ink.opacity(0.16), radius: 12, x: 0, y: 6)
         }
         .qSquash(trigger: taps, intensity: 0.5)
         .qAnimation(QMotion.bouncy, value: isDone, reduceMotion: reduceMotion)

@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// The short moment while a plan is being written. Quib thinks (the one place he appears
-/// outside onboarding and the pop-ups), three lines tick in one after another, and a bar fills.
+/// The short moment while a plan is being written, on a rain sky: the cloud picture, three
+/// lines that tick in one after another, and a sun-yellow bar that fills. The rain is the
+/// sky's own; the cloud is the `QuibCloud` picture, not a drawing and not the animated mascot.
+/// Text sits straight on the dark sky, so it takes the sky's own text colour (white).
 ///
 /// The bar is a promise of "soon", not a measurement: it eases to most of the way in 1.9 s and
 /// waits there until the plan is back. With Reduce Motion on, everything is shown at once.
 @MainActor
 struct QuizWritingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.qSky) private var sky
     @State private var fill = 0.0
     @State private var litLines = 0
 
@@ -18,19 +21,23 @@ struct QuizWritingView: View {
     private static let fillSeconds = 1.9
     private static let fillTarget = 0.94
     private static let barSize = CGSize(width: 200, height: 10)
-    private static let mascotSize: CGFloat = 150
+    private static let cloudWidth: CGFloat = 180
 
     var body: some View {
         VStack(spacing: QSpace.l) {
-            QMascot(pose: .think, size: Self.mascotSize, entrance: .loop)
-                .frame(width: Self.mascotSize, height: Self.mascotSize)
-                .qMascotOnTop()
-            Text("writing your plan")
-                .qText(.title, color: QColor.textPrimary)
+            Image("QuibCloud")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: Self.cloudWidth)
+                .shadow(color: QColor.ink.opacity(0.25), radius: 14, x: 0, y: 12)
+                .accessibilityHidden(true)
+            Text("Writing your plan")
+                .qText(.title, color: sky.onSky)
             VStack(spacing: QSpace.s) {
                 ForEach(Array(Self.lines.enumerated()), id: \.offset) { index, line in
                     Text(line)
-                        .qText(.label, color: QColor.textSecondary)
+                        .qText(.label, color: sky.onSky.opacity(0.85))
                         .opacity(index < litLines ? 1 : 0)
                         .offset(y: index < litLines || reduceMotion ? 0 : Self.lineRise)
                 }
@@ -46,7 +53,7 @@ struct QuizWritingView: View {
 
     private var bar: some View {
         Capsule(style: .continuous)
-            .fill(QColor.slabRaised)
+            .fill(Color.white.opacity(0.35))
             .frame(width: Self.barSize.width, height: Self.barSize.height)
             .overlay(alignment: .leading) {
                 Capsule(style: .continuous)
